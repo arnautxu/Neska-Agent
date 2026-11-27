@@ -39,6 +39,26 @@ services:
     expose: ['3080']
     logging: *logging
 
+  # ChatGPT plan bridge (neska/chatgpt/README.md): only where one person runs Neska on their
+  # own ChatGPT plan (prova). Off unless neska.env sets COMPOSE_PROFILES=chatgpt. Same image
+  # as the app; holds the ChatGPT tokens in its own folder, reachable only from the app.
+  chatgpt:
+    image: ${NESKA_IMAGE:-neska-librechat:local}
+    profiles: [chatgpt]
+    restart: unless-stopped
+    user: '1000:1000'
+    working_dir: /app/neska/chatgpt
+    command: ['node', '/app/neska/chatgpt/pont.mjs']
+    environment:
+      PORT: 8787
+      NESKA_CHATGPT_DIR: /data
+      NESKA_CHATGPT_PONT_KEY: ${NESKA_CHATGPT_PONT_KEY:-}
+      NESKA_CHATGPT_OWNER_EMAIL: ${NESKA_CHATGPT_OWNER_EMAIL:-}
+    volumes:
+      - ${NESKA_DATA:-/srv/neska}/chatgpt:/data
+    expose: ['8787']
+    mem_limit: 256m
+
   mongodb:
     image: mongo:8.0.20
     restart: unless-stopped
