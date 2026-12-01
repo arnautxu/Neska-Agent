@@ -276,9 +276,11 @@ export function createLoadConfigModels(deps: LoadConfigModelsDeps) {
       }
 
       if (Array.isArray(models?.default)) {
-        modelsConfig[name] = models.default.map((model) =>
-          typeof model === 'string' ? model : model.name,
-        );
+        /** Neska: `${VAR}` model names resolve from the environment (the ChatGPT plan
+         *  endpoint takes its models from neska.env); unset ones are dropped. */
+        modelsConfig[name] = models.default
+          .map((model) => extractEnvVariable(typeof model === 'string' ? model : model.name))
+          .filter((model) => model !== '' && !/^\$\{[^}]+\}$/.test(model));
       }
     }
 

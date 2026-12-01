@@ -100,3 +100,48 @@ describe('loadEphemeralAgent → resolveSender parity', () => {
     expect(sender).toBe(parseEphemeralAgentId(agent?.id ?? '')?.sender);
   });
 });
+
+/** Neska: the plan owner's modes run on their own ChatGPT plan (neskaChatGPT.ts). */
+describe('loadEphemeralAgent → Neska ChatGPT plan route', () => {
+  const saved = { ...process.env };
+  beforeEach(() => {
+    process.env.NESKA_CHATGPT_OWNER_EMAIL = 'owner@example.com';
+    process.env.NESKA_CHATGPT_MODEL_RAPID = 'gpt-fast';
+  });
+  afterEach(() => {
+    process.env = { ...saved };
+  });
+
+  const reqFor = (email: string) =>
+    ({
+      user: { id: 'user-1', email },
+      config: { modelSpecs: { list: [{ name: 'rapid', label: 'Ràpid' }] } },
+      body: {},
+    }) as unknown as Parameters<typeof loadEphemeralAgent>[0]['req'];
+
+  const params = {
+    spec: 'rapid',
+    endpoint: 'anthropic',
+    model_parameters: {
+      model: 'claude-sonnet-5-5',
+      modelLabel: 'Neska',
+      promptPrefix: 'Ets Neska.',
+      thinking: true,
+    } as never,
+  };
+
+  test('the owner gets the ChatGPT endpoint, keeps the instructions, drops Claude settings', async () => {
+    const agent = await loadEphemeralAgent({ req: reqFor('Owner@Example.com'), ...params }, deps);
+    expect(agent?.provider).toBe('ChatGPT');
+    expect(agent?.model).toBe('gpt-fast');
+    expect(agent?.instructions).toBe('Ets Neska.');
+    expect(agent?.model_parameters).toEqual({ reasoning_effort: 'low', modelLabel: 'Neska' });
+    expect(parseEphemeralAgentId(agent!.id)?.endpoint).toBe('ChatGPT');
+  });
+
+  test('anyone else keeps the spec provider', async () => {
+    const agent = await loadEphemeralAgent({ req: reqFor('other@example.com'), ...params }, deps);
+    expect(agent?.provider).toBe('anthropic');
+    expect(agent?.model).toBe('claude-sonnet-5-5');
+  });
+});

@@ -31,6 +31,7 @@ import { synthesizeIntentToolOptions } from '~/agents/intent';
 import { getLookupConcurrency } from '~/utils/concurrency';
 import { getCustomEndpointConfig } from '~/app/config';
 import { mapWithConcurrency } from '~/utils/promise';
+import { resolveNeskaChatGPTRoute } from '~/agents/neskaChatGPT';
 
 const { mcp_all, mcp_delimiter } = Constants;
 type ModelParametersWithPromptPrefix = AgentModelParameters & { promptPrefix?: string | null };
@@ -57,7 +58,7 @@ export interface LoadAgentDeps {
 
 export interface LoadAgentParams {
   req: {
-    user?: { id?: string; role?: string };
+    user?: { id?: string; role?: string; email?: string };
     config?: AppConfig;
     body?: {
       promptPrefix?: string;
@@ -74,10 +75,29 @@ export interface LoadAgentParams {
  * Load an ephemeral agent based on the request parameters.
  */
 export async function loadEphemeralAgent(
-  { req, spec, endpoint, model_parameters: _m }: Omit<LoadAgentParams, 'agent_id'>,
+  { req, spec, endpoint: requestedEndpoint, model_parameters: _m }: Omit<LoadAgentParams, 'agent_id'>,
   deps: LoadAgentDeps,
 ): Promise<Agent | null> {
-  const { model, ...model_parameters } = _m ?? ({} as unknown as AgentModelParameters);
+  const { model: requestedModel, ...requestedParameters } =
+    _m ?? ({} as unknown as AgentModelParameters);
+  let endpoint = requestedEndpoint;
+  let model = requestedModel;
+  let model_parameters = requestedParameters;
+  /** Neska: the plan owner's two modes run on their own ChatGPT plan (neskaChatGPT.ts). */
+  const chatgptRoute = resolveNeskaChatGPTRoute({
+    spec,
+    userEmail: req.user?.email,
+    modelParameters: requestedParameters as Record<string, unknown>,
+  });
+  if (chatgptRoute) {
+    endpoint = chatgptRoute.endpoint;
+    model = chatgptRoute.model;
+    const { promptPrefix } = requestedParameters as ModelParametersWithPromptPrefix;
+    model_parameters = {
+      ...chatgptRoute.model_parameters,
+      ...(promptPrefix != null ? { promptPrefix } : {}),
+    } as unknown as typeof requestedParameters;
+  }
   const modelSpecs = req.config?.modelSpecs as { list?: TModelSpec[] } | undefined;
   let modelSpec: TModelSpec | null = null;
   if (spec != null && spec !== '') {
