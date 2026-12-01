@@ -1,0 +1,676 @@
+<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neska Agent · L'agent d'IA de la teva empresa</title>
+<meta name="description" content="Neska coneix la teva empresa, entra als programes que ja fas servir i fa la feina. En català, en un servidor privat i amb permís abans d'actuar.">
+<meta property="og:title" content="Neska Agent">
+<meta property="og:description" content="L'agent d'IA de la teva empresa. Tu portes el negoci. Neska, la paperassa.">
+<link rel="preload" href="font/young-serif-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="font/borna-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Young Serif";src:url(font/young-serif-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Borna";src:url(font/borna-500.woff2) format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(font/geist-mono-400.woff2) format("woff2");font-display:swap}
+:root{--bg:#fff;--ink:#161616;--ink2:#5d5a57;--ink3:#9b9792;--line:#ece8e3;--line2:#e2ddd6;--tint:#f7f3ee;--tint2:#efe7de;--acc:#6B3A1E;--acc2:#8a5232;--ok:#2f6b3a;
+--fd:"Young Serif",Georgia,serif;--fb:"Borna",system-ui,sans-serif;--fm:"Geist Mono",ui-monospace,monospace;--max:1120px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.6 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+.c{max-width:var(--max);margin:0 auto;padding:0 24px}
+.dog{--da:var(--acc);--dk:var(--ink)}
+h1,h2,h3{font-family:var(--fd);font-weight:400;letter-spacing:-.02em;color:var(--ink)}
+h1{font-size:68px;line-height:1.03}
+h2{font-size:54px;line-height:1.04}
+h3{font-size:26px;line-height:1.15;letter-spacing:-.01em}
+h1 .g,h2 .g{color:var(--ink3);display:block}
+.lab{font:400 12px/1 var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.sub{font-size:19px;line-height:1.55;color:var(--ink2);max-width:34em}
+.mut{color:var(--ink2)}
+.sm{font-size:14px;line-height:1.5}
+.mono{font-family:var(--fm);font-weight:400}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;height:54px;padding:0 26px;border-radius:999px;background:var(--ink);color:#fff;font-size:17px;white-space:nowrap;transition:transform .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.gh{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.s{height:40px;padding:0 18px;font-size:15px}
+.btn.acc{background:var(--acc)}
+.lnk{display:inline-flex;gap:6px;align-items:center;font-size:15px;border-bottom:1px solid var(--line2);padding-bottom:2px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+nav .c{display:flex;align-items:center;gap:36px;height:76px}
+.logo{display:flex;align-items:center;gap:10px;font:400 22px var(--fd)}
+.logo svg{width:30px;height:34px}.logo em{font-style:normal;color:var(--acc)}
+nav .links{display:flex;gap:30px;font-size:15px;color:var(--ink2)}
+nav .sp{flex:1}
+nav .in{font-size:15px;color:var(--ink2)}
+
+/* sections */
+section{padding:140px 0}
+.hd{text-align:center;max-width:820px;margin:0 auto 64px}
+.hd .lab{display:block;margin-bottom:22px}
+.hd .sub{margin:24px auto 0;text-align:center}
+
+/* hero */
+.hero{padding:72px 0 0}
+.hero .top{position:relative}
+.hero .pill{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);margin-bottom:34px}
+.hero .pill i{width:8px;height:8px;border-radius:2px;background:var(--acc);animation:br 2.4s infinite}
+@keyframes br{50%{opacity:.25}}
+.hero .cta{display:flex;gap:12px;margin-top:44px;flex-wrap:wrap}
+.hero .note{display:flex;gap:10px;align-items:center;margin-top:22px;font-size:14px;color:var(--ink2)}
+.hero .note svg{width:16px;height:16px;stroke:var(--acc);fill:none;stroke-width:1.8}
+.hero .bigdog{position:absolute;right:0;bottom:-10px;width:230px;height:auto}
+.panel{position:relative;border-radius:28px;background:radial-gradient(circle at 1px 1px,rgba(107,58,30,.13) 1px,transparent 1.4px) 0 0/14px 14px,linear-gradient(160deg,#f4ece3,#e9dccd 60%,#dfcbb6);overflow:hidden}
+.hero .panel{margin-top:72px;height:620px;padding:56px 230px 0 64px}
+
+/* app window */
+.win{background:#fff;border-radius:16px 16px 0 0;box-shadow:0 40px 80px -30px rgba(60,30,10,.35),0 0 0 1px rgba(0,0,0,.05);display:grid;grid-template-columns:220px 1fr;height:100%;overflow:hidden}
+.side{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.side .lg{display:flex;align-items:center;gap:8px;font:400 17px var(--fd);margin:0 6px 16px}.side .lg svg{width:20px;height:23px}
+.side .it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--ink2)}
+.side .it.on{background:var(--tint);color:var(--ink)}
+.side .it b{margin-left:auto;font:400 11px var(--fm);background:var(--acc);color:#fff;border-radius:99px;padding:1px 7px}
+.side .it svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.side .sec{font:400 10.5px var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin:18px 10px 6px}
+.side .srv{margin-top:auto;font-size:12px;color:var(--ink2);display:flex;gap:8px;align-items:center;padding:10px}
+.side .srv i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.main{display:flex;flex-direction:column;padding:26px 0 0;min-width:0}
+.main .bar{display:flex;align-items:center;gap:10px;padding:0 34px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.main .bar b{color:var(--ink);font-weight:500}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:14px;padding:22px 34px;font-size:15px;line-height:1.5}
+.m{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.m.in{opacity:1;transform:none}
+.m.u{align-self:flex-end;background:var(--ink);color:#fff;padding:11px 16px;border-radius:18px 18px 4px 18px;max-width:78%}
+.m.n{display:flex;gap:12px;align-items:flex-start;max-width:92%}
+.m.n>svg{width:22px;height:25px;flex:none;margin-top:1px}
+.m.n .t{flex:1;min-width:0}
+.m.s{display:flex;gap:10px;align-items:center;color:var(--ink2);font-size:14px;padding-left:34px}
+.m.s i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink3);flex:none;position:relative}
+.m.s.in i{border-color:var(--ok);background:var(--ok)}
+.m.s.in i::after{content:"";position:absolute;left:4.5px;top:2px;width:4px;height:7px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.m.s small{margin-left:auto;font:400 11px var(--fm);color:var(--ink3)}
+.typ{display:inline-flex;gap:4px;padding:6px 0}.typ span{width:6px;height:6px;border-radius:50%;background:var(--ink3);animation:ty 1s infinite}.typ span:nth-child(2){animation-delay:.15s}.typ span:nth-child(3){animation-delay:.3s}
+@keyframes ty{40%{transform:translateY(-4px);opacity:.4}}
+.caret::after{content:"";display:inline-block;width:2px;height:1em;background:currentColor;margin-left:2px;vertical-align:-2px;animation:br 1s steps(1) infinite}
+.card{border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:10px;overflow:hidden}
+.card .row{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.card .row:first-child{border-top:0}
+.card .row .mono{font-size:12.5px;color:var(--ink2)}
+.tagp{font:400 11px var(--fm);padding:3px 8px;border-radius:99px;background:#eaf3ea;color:var(--ok);white-space:nowrap}
+.tagp.w{background:#f6ece3;color:var(--acc)}
+.perm{border:1.5px solid var(--ink);border-radius:14px;padding:14px 16px;margin-top:10px;background:#fff}
+.perm small{display:block;font:400 11px var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.perm .bt{display:flex;gap:8px;margin-top:12px}.perm .bt span{font-size:13px;padding:7px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2)}.perm .bt span:first-child{background:var(--ink);color:#fff;box-shadow:none}
+.learn{font-size:13px;color:var(--ink3);margin-top:8px;font-style:italic}
+.float{position:absolute;background:#fff;border-radius:14px;box-shadow:0 24px 50px -20px rgba(60,30,10,.35),0 0 0 1px rgba(0,0,0,.04);padding:14px 16px;font-size:13px}
+.float .k{font:400 30px/1 var(--fd);display:block;margin:6px 0 2px}
+.float .mono{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+
+/* trust strip */
+.trust{padding:64px 0 0}
+.trust .c{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:48px;align-items:start}
+.trust p.big{font:400 24px/1.3 var(--fd);letter-spacing:-.01em}
+.trust p.big span{color:var(--ink3)}
+.trust .st{border-left:1px solid var(--line);padding-left:28px}
+.trust .st b{font:400 20px var(--fd);display:block;margin-bottom:4px}
+
+/* pillars */
+.pil{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.pil>div{padding:36px 32px 0;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.pil>div:first-child{border-left:0}
+.pil .n{font:400 12px var(--fm);color:var(--acc);margin-bottom:22px}
+.pil h3{margin-bottom:10px}
+.pil p{color:var(--ink2);font-size:16px}
+.pil .lnk{margin:18px 0 30px;align-self:flex-start}
+.pil .ui{margin-top:auto;background:var(--tint);border-radius:16px 16px 0 0;padding:18px 18px 0;height:210px;overflow:hidden}
+.pil .ui .card{margin-top:0;box-shadow:0 14px 30px -18px rgba(60,30,10,.3)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:86px;padding:0 14px 12px}
+.bars i{flex:1;background:var(--tint2);border-radius:4px 4px 0 0}
+.bars i.hl{background:var(--acc)}
+
+/* connections */
+.con{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.con>div{border:1px solid var(--line);border-radius:20px;padding:24px 22px;display:flex;flex-direction:column;min-height:300px}
+.con h3{font-size:21px;margin-bottom:8px}
+.con p{font-size:14.5px;color:var(--ink2)}
+.con .lgs{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.con .lgs span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:6px 10px;border-radius:99px;background:var(--tint)}
+.con .lgs svg{width:13px;height:13px;fill:var(--ink)}
+.con .own{background:var(--ink);color:#fff;border-color:var(--ink)}
+.con .own h3{color:#fff}.con .own p{color:#bdb8b2}
+.con .own .lgs span{background:rgba(255,255,255,.1)}
+.morecon{text-align:center;margin-top:34px;color:var(--ink2);font-size:15px}
+
+/* features */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:90px}
+.tabs a{border-bottom:2px solid var(--line);padding:0 4px 18px;display:flex;gap:12px;align-items:flex-start}
+.tabs a.on{border-color:var(--acc)}
+.tabs svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.6;flex:none;margin-top:2px}
+.tabs b{display:block;font-weight:500;font-size:16px}
+.tabs small{color:var(--ink3);font-size:13.5px}
+.feat{display:grid;grid-template-columns:1fr 1.15fr;gap:96px;align-items:center;margin-bottom:140px}
+.feat:last-child{margin-bottom:0}
+.feat.r{grid-template-columns:1.15fr 1fr}.feat.r .tx{order:2}
+.feat h3{font-size:40px;line-height:1.08;letter-spacing:-.02em;margin:18px 0 18px}
+.feat .tx>p{color:var(--ink2);font-size:18px}
+.feat ul{list-style:none;margin:28px 0 30px;display:grid;gap:12px}
+.feat li{display:flex;gap:12px;font-size:16px}
+.feat li::before{content:"";width:14px;height:8px;border:solid var(--acc);border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(4px);flex:none;margin-top:4px}
+.feat .panel{padding:44px 44px 0;height:520px;display:flex;align-items:flex-end}
+.feat .panel .box{background:#fff;border-radius:16px 16px 0 0;width:100%;height:100%;box-shadow:0 40px 80px -30px rgba(60,30,10,.35),0 0 0 1px rgba(0,0,0,.05);overflow:hidden;display:flex;flex-direction:column}
+.box .bh{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.box .bh svg{width:18px;height:21px}
+.box .bh .mono{margin-left:auto;font-size:11px;color:var(--ink3)}
+.box .chat{padding:20px 22px;flex:1;justify-content:flex-end}
+.ktab{width:100%;font-size:13.5px;border-collapse:collapse}
+.ktab th{font:400 10.5px var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:12px 20px;border-bottom:1px solid var(--line)}
+.ktab td{white-space:nowrap;padding:13px 20px;border-bottom:1px solid var(--line)}
+.ktab td.n{font-family:var(--fm);font-size:12.5px;text-align:right}
+.ktab tr.hl td{background:#fbf6f1}
+.spn .ktab td,.spn .ktab th{padding-left:12px;padding-right:12px}
+
+/* demo */
+.demo{background:var(--tint)}
+.demo iframe{width:100%;height:720px;border:0;border-radius:24px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.demo .cap{text-align:center;margin-top:18px;font-size:13px;color:var(--ink3)}
+
+/* compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;margin:0 auto}
+.cmp>div{border-radius:24px;padding:32px 34px 14px}
+.cmp .old{background:var(--tint)}
+.cmp .new{background:#fff;box-shadow:0 0 0 1px var(--line),0 30px 60px -30px rgba(60,30,10,.3)}
+.cmp .h{display:flex;align-items:center;gap:10px;font-size:18px;margin-bottom:12px}
+.cmp .h svg{width:24px;height:27px}
+.cmp .old .h{color:var(--ink2)}
+.cmp dl>div{padding:16px 0;border-top:1px solid var(--line2)}
+.cmp dt{font:400 10.5px var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.cmp .old dd{color:var(--ink2)}
+.cmp .new dd{font-weight:500}
+.ctas{display:flex;justify-content:center;gap:12px;margin-top:48px}
+
+/* plans */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.plan{border:1px solid var(--line);border-radius:24px;padding:38px 38px 34px;display:flex;flex-direction:column}
+.plan .t{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.plan .t .mono{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
+.plan .big{font:400 44px/1.05 var(--fd);letter-spacing:-.02em;margin:26px 0 8px}
+.plan .big span{color:var(--ink3)}
+.plan ul{list-style:none;display:grid;gap:12px;margin:26px 0 34px;padding-top:26px;border-top:1px solid var(--line)}
+.plan li{display:flex;gap:12px;font-size:16px}
+.plan li::before{content:"";width:12px;height:7px;border:solid var(--acc);border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(4px);flex:none;margin-top:5px}
+.plan .b{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+.strip{margin-top:20px;border:1px solid var(--line);border-radius:20px;padding:22px 28px;display:flex;gap:16px;align-items:center;font-size:16px}
+.strip svg{width:22px;height:22px;stroke:var(--acc);fill:none;stroke-width:1.7;flex:none}
+.strip span{color:var(--ink2)}
+
+/* faq */
+.faq .c{display:grid;grid-template-columns:1fr 1.5fr;gap:80px}
+.faq h2{position:sticky;top:120px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:26px 0;font-size:19px;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 24px/1 var(--fd);color:var(--ink3);transition:.2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 40px 28px 0;color:var(--ink2);font-size:16.5px}
+
+/* end */
+.end .panel{padding:80px;display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center}
+.end h2{font-size:50px}
+.end .sub{margin-top:22px;color:#4d3a2c}
+.end .cta{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap}
+.who{background:#fff;border-radius:22px;padding:26px;box-shadow:0 30px 60px -30px rgba(60,30,10,.35)}
+.who b{display:block;font:400 24px var(--fd);margin-bottom:16px}
+.who a{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:14px;margin-top:10px;font-size:16px;transition:.2s}
+.who a:hover{border-color:var(--ink)}
+.chips{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}.chips span{font-size:13px;background:rgba(255,255,255,.7);padding:6px 12px;border-radius:99px}
+
+/* footer */
+footer{background:#161616;color:#fff;margin-top:0;border-radius:32px 32px 0 0;padding:90px 0 0;overflow:hidden}
+footer .top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding-bottom:70px;border-bottom:1px solid #2c2c2c}
+footer h2{color:#fff;font-size:44px}footer h2 .g{color:#8a847e}
+footer .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;padding:56px 0}
+footer .cols b{display:block;font-size:14px;margin-bottom:16px}
+footer .cols a{display:block;color:#a7a19b;font-size:14.5px;margin-bottom:10px}
+footer .bot{display:flex;justify-content:space-between;font-size:13px;color:#77716b;padding:22px 0;border-top:1px solid #2c2c2c}
+footer .word{display:flex;align-items:flex-end;gap:2.5vw;padding:40px 0 0;margin-bottom:-2.2vw}
+footer .word span{font:400 min(19vw,250px)/.8 var(--fd);color:var(--acc);letter-spacing:-.04em}
+footer .word svg{width:min(15vw,190px);height:auto}
+footer .word .dog{--dk:#2a2a2a;--dw:#f4ece3}
+
+/* v10: hero program + cursor */
+.hero .panel.hp{padding:56px 360px 0 64px}
+.main{min-height:0}.hp .chat{flex:1;justify-content:flex-end;overflow:hidden;min-height:0}
+.prog{right:28px;top:80px;width:310px;padding:0;overflow:hidden}
+.prog .ph{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.prog .ph .mono{margin-left:auto;font-size:10px;letter-spacing:.06em}
+.ai{width:20px;height:20px;border-radius:5px;background:#1f7a3a;color:#fff;display:grid;place-items:center;font:600 11px var(--fb)}
+.pr{display:grid;grid-template-columns:1fr auto 86px;gap:8px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);font-size:12.5px;transition:background .4s}
+.pr:first-of-type{border-top:0}
+.pr em{font:400 11px var(--fm);color:var(--ink2);font-style:normal}
+.pr .tagp{justify-self:end;transition:background .3s,color .3s}
+.pr.flash{background:#fbf6f1}
+.tagp.p{background:var(--tint);color:var(--ink3)}
+.tagp.d{background:var(--ink);color:#fff}
+.hrs{right:28px;top:404px;width:310px}
+.cur{position:absolute;width:26px;height:26px;left:85%;top:105%;z-index:20;fill:var(--ink);stroke:#fff;stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));transition:left .9s cubic-bezier(.5,0,.2,1),top .9s cubic-bezier(.5,0,.2,1),opacity .3s;opacity:0;pointer-events:none}
+.cur.on{opacity:1}.cur.cl{transform:scale(.82)}
+.perm .bt span{transition:transform .15s,background .3s}
+.perm .bt span.pr2{transform:scale(.92)}
+.perm.done{border-color:var(--line2)}
+.perm.done .bt span.ok{background:var(--ok)}
+/* dog life */
+.bigdog .head{transform-box:view-box;transform-origin:760px 1150px;animation:tilt 9s infinite}
+@keyframes tilt{0%,70%,100%{transform:none}76%,86%{transform:rotate(-4deg)}}
+.bigdog .lid{fill:var(--acc);stroke:var(--ink);stroke-width:9;transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(0)}95.5%{transform:scaleY(1)}}
+/* connections wires */
+.conwrap{position:relative;padding-bottom:150px}
+.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wires path{fill:none;stroke:var(--line2);stroke-width:1.5;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)}
+.wires.on path{stroke-dashoffset:0}
+.wires circle{fill:var(--acc)}
+.hub{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:999px;padding:12px 22px 12px 14px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+.hub svg{width:30px;height:34px}.hub .dog{--dk:#000;--dw:#f4ece3}
+.hub b{font:400 20px var(--fd)}.hub .mono{font-size:11px;color:#a7a19b;letter-spacing:.06em}
+/* story */
+.tabs{position:sticky;top:76px;z-index:6;background:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-top:18px;margin-bottom:0}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:100%;height:40px;background:linear-gradient(#fff,rgba(255,255,255,0));pointer-events:none}
+.tabs a{position:relative;border-bottom:0;padding-bottom:20px}
+.tabs .pb{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--line)}
+.tabs .pb i{display:block;height:100%;width:0;background:var(--acc)}
+.story{display:grid;grid-template-columns:1fr 1.15fr;gap:96px}
+.sb{min-height:82vh;display:flex;align-items:center;opacity:.25;transition:opacity .5s}
+.sb.on{opacity:1}
+.sb h3{font-size:40px;line-height:1.08;letter-spacing:-.02em;margin:18px 0}
+.sb .tx>p{color:var(--ink2);font-size:18px}
+.sb ul{list-style:none;margin:28px 0 30px;display:grid;gap:12px}
+.sb li{display:flex;gap:12px;font-size:16px}
+.sb li::before{content:"";width:14px;height:8px;border:solid var(--acc);border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(4px);flex:none;margin-top:4px}
+.sstage{position:relative}
+.sst{position:sticky;top:200px;height:540px;margin:calc(41vh - 270px) 0}
+.spn{position:absolute;inset:0;padding:44px 44px 0;display:flex;align-items:flex-end;opacity:0;transform:translateY(24px) scale(.98);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.spn.on{opacity:1;transform:none}
+.spn .box{background:#fff;border-radius:16px 16px 0 0;width:100%;height:100%;box-shadow:0 40px 80px -30px rgba(60,30,10,.35),0 0 0 1px rgba(0,0,0,.05);overflow:hidden;display:flex;flex-direction:column}
+.spn .box .chat{padding:20px 22px;flex:1;justify-content:flex-end}
+.still .sst{margin:0}.still .sb{opacity:1}
+/* toggle compare */
+.tog{display:flex;justify-content:center;margin-bottom:30px}
+.sw{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--tint);border:0;border-radius:999px;padding:5px;cursor:pointer;font:500 16px var(--fb);color:var(--ink)}
+.sw span{position:relative;z-index:1;padding:12px 26px;transition:color .4s;white-space:nowrap}
+.sw span:first-of-type{color:#fff}
+.sw i{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:var(--ink);transition:transform .5s cubic-bezier(.6,0,.2,1),background .5s}
+.sw.on i{transform:translateX(100%);background:var(--acc)}
+.sw.on span:first-of-type{color:var(--ink)}.sw.on span:last-of-type{color:#fff}
+.cmp2{max-width:820px;margin:0 auto;border-radius:24px;background:var(--tint);padding:10px 36px;transition:background .6s,box-shadow .6s}
+.cmp2.on{background:#fff;box-shadow:0 0 0 1px var(--line),0 40px 70px -35px rgba(60,30,10,.35)}
+.cr2{display:grid;grid-template-columns:190px 1fr;gap:24px;padding:22px 0;border-top:1px solid var(--line2);align-items:baseline}
+.cr2:first-child{border-top:0}
+.cr2 dt{font:400 11px var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.cr2 dd{display:grid;font-size:19px;line-height:1.4}
+.cr2 .o,.cr2 .n{grid-area:1/1}
+.cr2 .o{color:var(--ink2);background:linear-gradient(var(--acc),var(--acc)) no-repeat 0 55%/0 1.5px;transition:background-size .45s calc(var(--i)*.14s),opacity .4s calc(var(--i)*.14s + .45s)}
+.cr2 .n{opacity:0;transform:translateY(8px);transition:opacity .45s calc(var(--i)*.14s + .5s),transform .45s calc(var(--i)*.14s + .5s);font-weight:500}
+.cmp2.on .o{background-size:100% 1.5px;opacity:0}
+.cmp2.on .n{opacity:1;transform:none}
+
+/* responsive */
+@media(max-width:1080px){
+ h1{font-size:62px}h2{font-size:44px}
+ .con{grid-template-columns:repeat(3,1fr)}
+ .feat,.feat.r{gap:56px}
+ .hero .panel{padding:40px 36px 0}
+}
+@media(max-width:820px){
+ body{font-size:16px}
+ section{padding:96px 0}
+ h1{font-size:44px;line-height:1.05}h2{font-size:36px;line-height:1.08}h3{font-size:22px}
+ .sub{font-size:17px}
+ nav .links,nav .in{display:none}nav .c{height:64px}
+ .hero{padding:40px 0 0}
+ .hero .top{grid-template-columns:1fr}.hero .bigdog{display:none}
+ .hero .cta .btn{flex:1;justify-content:center}
+ .hero .panel{margin-top:48px;height:560px;padding:28px 14px 0;border-radius:22px}
+ .win{grid-template-columns:1fr}.side{display:none}
+ .main .bar{padding:0 18px 14px}.chat{padding:18px;font-size:14.5px}
+ .float{display:none}
+ .trust .c{grid-template-columns:1fr;gap:22px}.trust .st{border-left:0;border-top:1px solid var(--line);padding:18px 0 0}
+ .trust p.big{font-size:24px}
+ .hd{margin-bottom:44px}
+ .pil{grid-template-columns:1fr}.pil>div{border-left:0;border-top:1px solid var(--line);padding:30px 24px 0}.pil>div:first-child{border-top:0}
+ .con{grid-template-columns:1fr 1fr}.con>div{min-height:240px;padding:20px 18px}.con .own{grid-column:span 2;min-height:0}
+ .tabs{grid-template-columns:1fr 1fr;gap:18px 14px;margin-bottom:64px}.tabs small{display:none}
+ .feat,.feat.r{grid-template-columns:1fr;gap:34px;margin-bottom:96px}.feat.r .tx{order:0}
+ .feat h3{font-size:30px}
+ .ktab th:nth-child(2),.ktab td:nth-child(2){display:none}.ktab td,.ktab th{padding:12px 12px}
+ h1{font-size:40px}
+ .feat .panel{height:470px;padding:24px 14px 0;border-radius:22px}
+ .demo iframe{height:700px;border-radius:18px}
+ .cmp{grid-template-columns:1fr}.cmp>div{padding:26px 24px 8px}
+ .ctas{flex-direction:column}.ctas .btn{justify-content:center}
+ .plans{grid-template-columns:1fr}.plan{padding:30px 24px}.plan .big{font-size:34px}
+ .strip{align-items:flex-start;padding:20px}
+ .faq .c{grid-template-columns:1fr;gap:20px}.faq h2{position:static}
+ summary{font-size:17px;padding:20px 0}
+ .end .panel{grid-template-columns:1fr;padding:40px 24px;gap:36px;border-radius:22px}.end h2{font-size:40px}
+ footer{border-radius:24px 24px 0 0;padding-top:64px;margin-top:0}
+
+ footer .top{flex-direction:column;align-items:flex-start}footer h2{font-size:34px}
+ footer .cols{grid-template-columns:1fr 1fr}
+ footer .bot{flex-direction:column;gap:6px}
+ .hero .panel.hp{margin:40px -24px 0;border-radius:0;padding:18px 10px 0;height:560px}
+ .hp .win{border-radius:14px 14px 0 0}
+ .hp .chat{font-size:15px;padding:16px 14px}
+ .hp .bar{padding:0 16px 12px}
+ .prog,.hrs{display:none}
+ .bigdog{display:none}
+ .conwrap{padding-bottom:0}.wires,.hub{display:none}
+ .tabs{display:none}
+ .story{grid-template-columns:1fr;gap:0}
+ .sstage{order:-1;position:sticky;top:64px;z-index:4;height:420px;margin:0 -24px;background:#fff}
+ .sst{position:relative;top:0;height:420px;margin:0}
+ .spn{padding:16px 10px 0;border-radius:0}
+ .sb{min-height:62vh;align-items:flex-start;padding-top:28px}
+ .sb h3{font-size:30px}
+ .cmp2{padding:6px 20px}
+ .cr2{grid-template-columns:1fr;gap:6px;padding:18px 0}
+ .cr2 dd{font-size:16.5px}
+ .sw span{padding:11px 18px;font-size:15px}
+}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dg" viewBox="126 80 985 1126"><path fill="var(--dw,#fff)" d="M638.9,1196.1C631.7,1189.2 617.3,1176.0 608.8,1168.5C605.5,1165.6 601.8,1162.3 600.5,1161.2C596.5,1157.6 580.0,1143.9 574.3,1139.4C571.3,1137.0 568.7,1134.8 568.5,1134.4C568.3,1134.0 567.9,1131.3 567.5,1128.2C563.2,1089.0 550.7,1061.6 525.3,1036.2C511.4,1022.4 498.0,1012.7 477.1,1001.2C443.7,983.0 411.3,976.4 334.5,972.0C315.4,970.9 306.7,970.0 296.3,968.0C265.2,961.9 236.0,946.4 218.1,926.5C208.9,916.3 201.4,902.4 199.5,892.0C198.7,887.4 198.1,886.6 194.1,883.9C180.9,875.0 168.9,854.2 158.4,821.8C155.6,813.3 152.3,801.1 151.2,795.7C150.6,792.6 150.0,791.0 148.1,788.0C138.7,773.5 132.7,757.8 131.0,743.8C129.2,728.8 134.0,714.3 143.9,704.9C149.7,699.4 157.4,695.5 168.8,692.5C170.9,691.9 174.0,691.1 175.5,690.7C182.4,688.8 191.1,686.7 227.2,677.9C236.3,675.8 250.7,672.4 259.2,670.5C267.8,668.6 276.7,666.5 279.0,666.0C281.3,665.4 288.9,663.8 295.8,662.2C302.6,660.7 313.2,658.4 319.2,657.0C325.3,655.6 331.3,654.2 332.5,654.0C337.9,652.8 365.8,646.3 371.8,644.9C375.3,644.1 382.5,642.2 387.7,640.7C393.0,639.2 397.7,638.0 398.2,638.0C398.8,638.0 400.4,637.5 401.7,636.8C403.1,636.1 405.5,635.0 407.0,634.3C413.0,631.4 422.0,624.2 426.4,618.9C432.4,611.5 434.4,607.1 437.7,593.8C439.0,588.8 440.4,583.4 441.0,581.8C448.1,561.6 464.0,545.8 492.0,531.0C506.9,523.1 508.3,522.5 513.3,522.5C517.6,522.5 517.7,522.5 519.9,520.6C523.8,517.5 527.6,514.8 533.8,510.9C544.8,503.9 573.3,492.4 593.6,486.7L596.5,485.9L596.5,481.5C596.5,476.7 597.7,469.8 601.1,456.0C603.1,447.3 603.3,446.6 607.8,432.2C618.1,398.2 634.1,369.3 645.4,364.1C649.3,362.3 653.7,362.3 657.2,364.1C661.5,366.3 667.0,372.7 667.0,375.5C667.0,376.0 667.3,376.5 667.6,376.5C668.5,376.5 673.5,385.8 691.1,420.0C694.6,426.7 699.8,436.6 702.6,442.0L707.8,451.8L714.1,451.9L720.3,452.0L725.2,448.3C744.6,433.5 761.6,412.9 773.9,389.1C778.3,380.6 784.4,366.5 786.2,360.6C786.4,360.0 786.9,359.5 787.2,359.5C787.6,359.5 788.0,358.5 788.2,356.8C788.4,355.3 789.4,351.3 790.5,347.9C791.7,344.5 793.4,339.1 794.5,335.8C796.5,329.3 804.3,306.8 807.2,299.0C808.1,296.4 809.7,292.1 810.7,289.5C827.8,242.8 851.4,193.0 870.9,162.1C895.2,123.8 919.1,97.0 937.5,87.5C954.7,78.7 963.6,84.1 972.2,108.5C976.1,119.6 977.2,123.1 980.3,134.5C982.3,142.2 982.3,142.2 984.6,150.2C985.6,153.6 987.1,158.9 988.0,162.2C988.9,165.6 990.0,169.7 990.6,171.4C991.8,175.3 995.6,188.4 997.5,195.2C1000.9,207.3 1008.8,232.7 1016.3,256.0C1022.7,275.6 1029.4,295.9 1030.0,297.8C1030.8,299.9 1036.4,316.7 1039.5,326.3C1041.7,333.2 1042.9,339.3 1043.0,343.9C1043.0,344.2 1043.4,344.5 1043.9,344.5C1044.5,344.5 1045.0,344.9 1045.1,345.6C1045.3,346.2 1046.5,350.8 1047.9,355.8C1052.6,372.7 1055.9,389.0 1057.8,403.8C1059.5,417.8 1059.6,453.5 1058.0,470.5C1055.5,497.0 1046.7,529.3 1033.7,559.5C1031.9,563.8 1028.5,572.0 1026.1,577.8L1021.9,588.2L1022.3,601.8C1022.9,619.9 1022.8,645.2 1022.0,651.0C1021.1,658.4 1020.1,664.1 1018.0,674.6C1016.8,680.6 1016.5,683.3 1016.5,688.5L1016.5,695.0L1020.4,701.1C1030.2,716.6 1040.8,734.7 1047.4,747.5C1078.8,808.6 1100.3,880.0 1107.4,947.5C1107.7,949.9 1107.7,952.0 1107.4,952.3C1107.0,952.9 1104.0,954.3 1078.5,965.5C1052.6,976.9 1041.9,981.8 1018.2,992.9C1010.2,996.7 961.7,1020.9 951.8,1026.1C936.0,1034.4 895.4,1056.6 867.5,1072.4C852.8,1080.7 842.1,1086.7 835.2,1090.5C829.4,1093.7 818.1,1100.2 811.5,1104.0C809.7,1105.0 798.7,1111.4 787.0,1118.0C775.3,1124.7 761.1,1132.8 755.5,1136.1C749.9,1139.5 742.5,1143.7 739.2,1145.6C736.0,1147.6 730.8,1150.6 727.8,1152.4C724.7,1154.2 721.0,1156.4 719.5,1157.3C715.5,1159.5 682.0,1179.8 677.0,1183.0C674.7,1184.5 671.3,1186.5 669.5,1187.6C667.7,1188.7 664.9,1190.4 663.2,1191.4C650.1,1199.8 646.4,1202.0 645.7,1202.0C645.4,1202.0 642.3,1199.3 638.9,1196.1Z"/><path fill="var(--da,#6B3A1E)" fill-rule="evenodd" d="M838.0,1002.4C838.0,1001.8 838.7,999.5 839.5,997.3C843.1,987.3 848.4,968.6 850.7,957.5C855.4,934.7 855.7,913.4 851.8,890.5C850.9,885.1 850.3,880.5 850.5,880.3C852.0,878.7 866.7,894.3 871.6,902.7C873.5,905.9 874.0,905.6 874.0,901.6C874.0,884.0 861.9,853.1 846.6,831.5C845.7,830.3 844.6,828.7 844.1,828.0C842.5,825.6 836.4,818.3 831.3,812.6C816.8,796.4 795.1,780.1 774.1,769.6C764.7,764.8 747.8,758.5 746.8,759.5C746.4,759.9 748.1,762.5 751.8,766.5C752.9,767.7 755.1,770.6 756.8,772.8C774.0,796.0 784.6,818.8 790.2,844.5C793.5,859.6 793.9,879.7 791.2,895.8C790.0,902.9 789.6,903.5 788.2,900.1C785.3,893.3 778.8,884.2 772.6,878.5C768.0,874.3 767.2,874.3 767.8,878.7C768.6,884.4 768.3,898.4 767.3,902.8C763.1,921.4 752.1,935.3 734.2,944.4C714.1,954.6 688.9,957.0 642.5,953.2C630.3,952.3 613.1,950.6 608.8,950.0C606.8,949.8 603.8,949.4 602.0,949.2C591.6,948.2 554.7,943.1 537.2,940.2C531.4,939.3 526.2,938.5 525.6,938.5C523.4,938.5 524.4,937.1 526.9,936.8C542.3,934.9 552.3,931.2 558.3,925.2C564.3,919.2 565.8,914.4 565.4,902.2C564.9,888.1 561.0,876.0 551.6,859.5C541.7,842.2 530.4,829.5 510.1,813.0C499.3,804.3 477.4,790.0 462.6,782.2C455.8,778.6 456.2,778.3 466.6,778.7C477.4,779.1 486.8,780.7 497.5,784.1C503.4,786.0 504.0,786.2 504.5,785.7C505.3,784.9 494.4,772.0 486.4,764.2C449.9,728.7 405.7,706.8 355.3,699.3C352.6,698.9 350.3,698.4 350.1,698.3C349.6,697.8 350.6,696.5 352.5,695.1C367.1,685.1 380.6,677.1 411.5,660.3C446.1,641.4 469.9,622.1 482.8,602.6C487.5,595.5 488.0,594.1 488.5,586.2C489.3,574.3 490.5,567.9 493.6,559.1C498.9,543.5 506.9,531.5 518.2,522.1C523.9,517.4 526.7,515.4 533.8,510.9C545.2,503.7 570.8,493.4 594.5,486.5C598.5,485.3 603.0,484.0 604.5,483.5C613.9,480.5 645.6,471.8 655.5,469.5C658.1,468.9 661.6,468.1 663.2,467.7C672.5,465.6 683.6,463.6 693.8,462.2C697.0,461.8 700.9,461.2 702.4,460.9C704.3,460.5 706.6,460.5 711.9,461.0C721.8,462.0 732.2,461.8 737.2,460.5C757.9,455.2 778.2,431.6 784.5,405.8C787.0,395.8 787.6,389.4 788.0,371.5L788.3,354.2L790.5,348.0C791.6,344.6 793.4,339.1 794.5,335.8C796.5,329.3 804.3,306.8 807.2,298.9C808.2,296.2 809.8,291.9 810.7,289.4C827.9,242.7 851.4,193.0 870.9,162.1C895.2,123.8 919.1,97.0 937.5,87.5C954.7,78.7 963.6,84.1 972.2,108.5C976.1,119.6 977.2,123.1 980.3,134.5C982.3,142.2 982.3,142.2 984.6,150.2C985.6,153.6 987.1,158.9 988.0,162.2C988.9,165.6 990.0,169.7 990.6,171.4C991.8,175.3 995.6,188.4 997.5,195.2C1000.9,207.3 1008.8,232.7 1016.3,256.0C1022.7,275.6 1029.4,295.9 1030.0,297.8C1030.7,299.6 1035.9,315.2 1039.5,326.2C1041.7,333.3 1042.1,335.0 1042.5,340.5C1045.5,382.3 1044.0,410.7 1037.2,439.5C1030.7,466.9 1021.1,487.4 1000.0,519.0C983.3,544.0 974.9,558.6 966.9,577.0C957.9,597.3 951.3,618.9 948.5,636.2C947.9,639.8 947.1,645.0 946.7,647.8C944.7,660.3 939.7,669.4 929.4,679.6C926.7,682.2 924.5,684.6 924.5,684.8C924.5,685.1 927.2,687.8 930.5,690.9C946.5,706.0 959.5,725.1 968.2,746.1C972.1,755.7 975.4,767.9 977.3,780.8C978.8,790.2 978.6,815.3 977.1,826.4C974.7,844.0 971.3,857.4 964.8,875.8C962.1,883.4 960.0,889.2 960.0,889.3C960.0,889.4 956.2,892.8 951.6,896.8C940.3,906.8 927.7,918.9 906.5,939.8C877.8,968.1 840.0,1003.5 838.4,1003.5C838.2,1003.5 838.0,1003.0 838.0,1002.4ZM587.8,666.1C604.1,662.4 617.4,654.6 631.3,640.4C634.9,636.8 639.2,632.1 640.9,630.0C647.3,622.1 651.5,619.3 661.7,615.9C669.7,613.3 676.2,612.3 693.2,610.9C703.6,610.1 707.5,609.6 707.5,609.2C707.5,608.9 706.8,608.4 705.9,608.2C692.3,605.4 677.8,598.4 669.8,590.9C666.9,588.0 666.5,587.5 666.3,585.2C664.8,573.2 658.9,559.0 651.4,549.1C643.3,538.4 629.9,529.0 616.4,524.5C601.3,519.4 583.2,519.4 567.9,524.5C556.6,528.3 547.5,533.7 539.6,541.3C530.2,550.2 527.6,555.2 512.2,594.0C510.1,599.4 507.5,605.5 506.4,607.8C504.6,611.4 495.6,625.1 482.9,643.5C476.8,652.3 476.9,652.6 484.0,651.0C491.0,649.4 501.7,649.1 509.8,650.2C515.3,651.0 516.7,651.4 519.7,653.0C532.1,659.7 547.5,665.0 559.8,666.8C566.5,667.8 582.0,667.4 587.8,666.1ZM383.0,650.7C383.0,650.4 385.0,649.0 387.4,647.4C389.8,645.8 393.7,643.0 396.0,641.0C398.3,639.0 401.3,636.9 402.5,636.4C409.5,633.2 413.1,631.0 420.0,625.4C423.8,622.3 428.6,616.6 431.2,612.2C433.8,607.7 435.3,603.6 437.7,593.8C440.9,580.9 443.5,574.6 448.7,566.2C457.8,552.0 478.3,536.7 504.9,524.4C510.7,521.7 511.4,522.1 507.5,525.7C499.7,532.9 484.9,548.1 481.5,552.5C470.6,566.2 463.5,579.5 458.5,595.8C456.3,602.7 452.9,608.6 445.7,617.6C435.4,630.4 421.4,640.3 411.8,641.5C405.4,642.3 400.0,644.0 400.0,645.1C400.0,645.3 398.4,645.5 396.5,645.5C393.0,645.5 392.9,645.5 392.5,646.9C392.1,647.9 391.2,648.7 389.7,649.5C387.3,650.7 383.0,651.5 383.0,650.7ZM885.0,574.6C885.3,571.4 885.9,567.4 886.3,565.8C889.4,552.1 897.6,541.1 907.9,536.8C909.7,536.0 912.8,534.7 914.8,533.9C919.5,532.0 919.9,531.4 918.3,530.1C916.7,528.8 916.7,528.3 918.3,527.5C919.0,527.1 920.8,525.5 922.3,523.9C923.7,522.3 925.2,521.0 925.5,521.0C925.8,521.0 927.2,521.9 928.6,523.0C930.1,524.0 933.8,526.3 936.9,528.0C943.2,531.5 942.4,530.4 946.5,540.2C947.7,543.0 948.8,545.5 949.1,545.7C949.8,546.5 950.7,545.1 953.8,538.5C958.8,527.7 964.3,518.2 974.5,503.0C981.1,493.1 989.8,477.6 993.5,468.9C997.8,458.8 1001.5,444.6 1003.3,431.2C1004.7,421.3 1004.5,394.5 1003.1,382.5C1000.8,364.1 994.4,337.4 989.0,324.0C988.5,322.8 987.1,319.3 986.0,316.2C983.9,310.9 981.5,305.3 975.7,292.1C967.2,272.9 957.9,247.7 954.3,234.0C948.3,211.0 948.0,187.7 953.5,161.1C955.0,154.0 954.6,153.9 948.7,159.9C906.0,203.2 879.3,241.6 863.9,281.8C857.0,299.7 851.6,321.7 849.6,340.0C848.0,353.8 847.8,357.4 847.9,373.0C847.9,393.7 849.2,407.7 853.7,434.5C854.4,438.8 854.7,441.9 854.5,442.2C852.8,444.0 839.2,422.9 835.7,413.2C833.8,407.9 833.2,408.9 832.4,418.1C830.9,437.0 836.7,463.0 846.8,483.1C848.5,486.5 848.7,487.7 847.3,486.7C846.9,486.5 845.8,485.7 844.7,484.9C832.9,477.0 819.4,461.2 811.8,446.1C810.2,442.9 809.4,444.0 807.7,452.5C803.0,474.9 802.9,488.3 807.3,501.4C812.9,518.3 822.7,528.3 847.2,542.2C862.3,550.8 868.3,555.5 874.1,563.1C877.1,566.9 881.6,575.4 882.5,578.6C883.5,582.2 884.3,580.9 885.0,574.6ZM596.7,478.3C596.2,477.0 601.3,453.7 604.0,444.5C607.8,431.8 610.8,422.3 612.5,417.9C622.8,390.0 636.0,368.4 645.4,364.1C651.5,361.3 657.2,362.7 662.6,368.3C667.1,373.1 667.3,373.6 665.8,379.2C659.3,403.0 656.7,429.7 658.6,453.3C659.2,461.7 659.2,461.7 655.1,462.2C651.0,462.7 633.4,466.6 631.0,467.5C630.3,467.7 627.7,468.5 625.2,469.3C620.5,470.7 603.0,476.9 599.9,478.2C597.6,479.2 597.0,479.2 596.7,478.3Z"/><path fill="var(--dk,#161616)" fill-rule="evenodd" d="M638.9,1196.1C631.7,1189.2 617.3,1176.0 608.8,1168.5C605.5,1165.6 601.8,1162.3 600.5,1161.2C596.5,1157.6 580.0,1143.9 574.3,1139.4C571.3,1137.0 568.7,1134.8 568.5,1134.4C568.3,1134.0 567.9,1131.3 567.5,1128.2C563.2,1089.0 550.7,1061.6 525.3,1036.2C511.4,1022.4 498.0,1012.7 477.1,1001.2C443.7,983.0 411.3,976.4 334.5,972.0C315.4,970.9 306.7,970.0 296.3,968.0C265.2,961.9 236.0,946.4 218.1,926.5C208.9,916.3 201.4,902.4 199.5,892.0C198.7,887.4 198.1,886.6 194.1,883.9C180.9,875.0 168.9,854.2 158.4,821.8C155.6,813.3 152.3,801.1 151.2,795.7C150.6,792.6 150.0,791.0 148.1,788.0C138.7,773.5 132.7,757.8 131.0,743.8C129.2,728.8 134.0,714.3 143.9,704.9C149.7,699.4 157.4,695.5 168.8,692.5C170.9,691.9 174.0,691.1 175.5,690.7C182.4,688.8 191.1,686.7 227.2,677.9C236.3,675.8 250.7,672.4 259.2,670.5C267.8,668.6 276.7,666.5 279.0,666.0C281.3,665.4 288.9,663.8 295.8,662.2C302.6,660.7 313.2,658.4 319.2,657.0C325.3,655.6 331.3,654.2 332.5,654.0C337.9,652.8 365.8,646.3 371.8,644.9C375.3,644.1 382.5,642.2 387.7,640.7C392.9,639.2 397.3,638.1 397.4,638.3C397.7,638.6 393.3,642.6 390.6,644.4C383.3,649.4 380.7,651.1 378.4,652.4C375.7,654.0 362.5,657.4 329.5,665.2C281.2,676.6 251.8,683.9 236.2,688.2C231.9,689.4 230.7,690.7 233.3,691.3C246.9,694.1 257.4,698.8 263.1,704.6C266.3,707.8 267.9,711.4 268.3,716.2C269.4,727.4 258.1,743.4 233.0,766.2C209.7,787.3 193.2,798.3 179.5,801.5C173.3,803.0 173.2,803.1 174.2,806.8C177.2,817.4 180.0,825.0 184.5,834.2C190.0,845.8 195.8,853.1 201.4,855.8C205.1,857.6 208.5,857.8 218.5,856.8C239.2,854.5 262.8,855.3 294.8,859.2C300.2,859.9 308.7,860.9 313.5,861.5C318.3,862.1 324.2,862.7 326.5,863.0C354.4,866.3 378.9,866.7 416.0,864.5C430.6,863.6 458.3,863.3 467.2,863.9C495.1,865.9 512.8,870.9 528.5,881.5C533.3,884.7 540.0,890.7 539.4,891.2C539.2,891.4 536.3,890.7 532.8,889.6C505.4,880.7 479.5,879.1 443.0,884.0C416.8,887.5 406.7,888.2 388.4,887.9C372.5,887.6 363.2,886.8 347.8,884.5C299.9,877.3 263.6,875.7 236.5,879.5C227.1,880.8 224.4,881.7 223.6,884.0C221.2,890.7 227.3,903.6 238.0,914.7C256.5,933.9 286.6,947.8 318.8,952.1C322.5,952.6 330.6,952.7 351.3,952.6C385.1,952.4 398.3,953.1 420.8,956.0C465.1,961.9 518.8,976.2 560.0,993.1C586.3,1003.9 613.0,1020.6 630.2,1036.9C636.1,1042.6 646.6,1055.1 645.6,1055.4C645.4,1055.5 641.0,1053.6 636.0,1051.3C617.9,1043.0 602.4,1037.3 589.3,1034.0C583.4,1032.6 582.5,1032.5 582.5,1033.6C582.5,1033.9 584.4,1037.3 586.7,1041.2C597.5,1059.3 611.7,1088.4 620.3,1110.2C625.0,1122.1 637.7,1161.3 641.5,1175.4C642.5,1179.2 641.6,1179.7 663.5,1165.2C671.1,1160.3 679.2,1154.9 681.5,1153.4C683.8,1151.9 691.8,1146.7 699.2,1141.8C728.2,1122.7 748.5,1109.4 767.5,1097.2C779.4,1089.5 785.9,1085.3 800.0,1076.1C804.8,1072.9 812.1,1068.2 816.2,1065.6C820.4,1063.0 826.2,1059.2 829.2,1057.2C832.3,1055.3 837.7,1051.8 841.2,1049.5C844.8,1047.2 852.0,1042.6 857.2,1039.2C862.5,1035.9 877.0,1026.5 889.5,1018.5C902.0,1010.4 916.1,1001.4 920.8,998.4C928.5,993.4 934.3,989.7 948.8,980.8C974.6,964.7 1003.7,949.2 1037.8,933.3C1044.6,930.0 1050.5,927.2 1050.9,926.9C1051.3,926.5 1051.5,925.7 1051.3,924.5C1050.5,919.1 1048.3,906.1 1047.5,901.8C1047.0,899.0 1045.9,893.6 1045.2,889.8C1042.6,875.5 1033.2,839.1 1031.8,837.6C1031.3,837.1 1030.4,837.6 1027.1,839.9C1024.9,841.5 1022.1,843.4 1020.9,844.2C1019.7,845.1 1013.9,849.1 1008.0,853.3C983.5,870.4 979.3,873.5 966.1,884.2C961.5,887.9 961.0,887.4 963.2,881.3C971.5,858.2 975.0,844.5 977.6,825.5C979.2,813.4 979.2,790.5 977.6,780.1C974.9,762.8 970.8,749.5 963.8,735.6C955.4,718.9 946.1,706.0 932.9,692.9C928.6,688.6 925.0,684.8 925.0,684.5C925.0,684.3 926.6,682.7 928.6,680.9C935.4,674.8 941.3,666.5 944.3,658.5C945.9,654.2 946.5,651.4 948.8,637.2C953.2,609.3 964.8,578.0 981.9,548.3C986.7,539.9 992.3,531.0 1001.5,517.2C1020.5,488.9 1029.9,469.3 1036.4,444.0C1043.1,418.4 1045.3,392.8 1043.8,355.6C1043.4,345.9 1043.5,344.5 1044.1,344.5C1044.5,344.5 1045.0,345.0 1045.1,345.6C1045.3,346.2 1046.5,350.8 1047.9,355.8C1052.6,372.7 1055.9,389.0 1057.8,403.8C1059.5,417.8 1059.6,453.5 1058.0,470.5C1055.5,497.0 1046.7,529.3 1033.7,559.5C1031.9,563.8 1028.5,572.0 1026.1,577.8L1021.8,588.2L1021.8,594.2C1021.8,597.5 1022.1,605.1 1022.4,611.0C1022.9,618.3 1023.0,625.9 1022.8,634.5C1022.4,651.1 1022.0,654.8 1017.5,677.2C1014.6,692.0 1014.5,691.8 1019.9,700.3C1030.8,717.5 1040.7,734.6 1047.4,747.5C1078.8,808.6 1100.3,880.0 1107.4,947.5C1107.7,949.9 1107.7,952.0 1107.4,952.3C1107.0,952.9 1104.0,954.3 1078.5,965.5C1052.6,976.9 1041.9,981.8 1018.2,992.9C1010.2,996.7 961.7,1020.9 951.8,1026.1C936.0,1034.4 895.4,1056.6 867.5,1072.4C852.8,1080.7 842.1,1086.7 835.2,1090.5C829.4,1093.7 818.1,1100.2 811.5,1104.0C809.7,1105.0 798.7,1111.4 787.0,1118.0C775.3,1124.7 761.1,1132.8 755.5,1136.1C749.9,1139.5 742.5,1143.7 739.2,1145.6C736.0,1147.6 730.8,1150.6 727.8,1152.4C724.7,1154.2 721.0,1156.4 719.5,1157.3C715.5,1159.5 682.0,1179.8 677.0,1183.0C674.7,1184.5 671.3,1186.5 669.5,1187.6C667.7,1188.7 664.9,1190.4 663.2,1191.4C650.1,1199.8 646.4,1202.0 645.7,1202.0C645.4,1202.0 642.3,1199.3 638.9,1196.1ZM203.4,743.5C209.4,740.5 213.4,735.2 213.9,729.9C214.4,723.0 209.5,718.5 198.2,715.4C194.9,714.5 193.0,714.3 186.0,714.3C177.0,714.3 172.4,715.0 166.1,717.3C161.7,718.9 161.4,720.1 165.3,720.6C166.6,720.7 170.0,721.5 172.8,722.2C187.7,726.2 196.1,732.1 198.8,740.7C199.2,742.1 199.7,743.5 199.8,743.9C200.1,744.8 201.2,744.7 203.4,743.5ZM531.0,652.0C523.7,651.5 515.2,650.6 511.0,650.0C501.8,648.6 491.5,648.9 483.2,650.8C477.7,652.1 477.7,651.7 483.5,643.2C506.8,609.2 506.3,610.1 516.1,585.5C520.7,573.9 522.2,570.7 524.0,568.4C525.2,566.9 527.1,564.5 528.2,563.0C531.1,559.3 538.3,553.1 542.8,550.5C547.6,547.8 556.4,544.7 562.0,543.9C573.9,542.2 592.2,544.3 606.5,549.0C626.4,555.5 640.5,564.2 658.7,581.3C673.2,594.7 677.9,598.3 687.0,602.4C690.8,604.1 699.5,607.1 703.4,608.0C707.4,608.9 706.9,610.0 702.5,610.0C696.3,610.0 678.7,611.6 672.0,612.8C662.5,614.5 649.5,620.0 635.2,628.1C624.0,634.6 604.0,642.5 589.6,646.3C571.8,650.9 547.9,653.2 531.0,652.0ZM555.6,634.5C558.7,634.5 559.5,634.3 559.5,633.8C559.5,633.3 558.7,632.8 557.4,632.5C544.1,629.2 534.7,618.6 533.1,605.2C532.8,603.2 532.6,602.8 531.8,602.8C530.2,602.8 528.0,612.1 528.0,618.8C528.0,626.6 530.2,630.6 535.8,633.1C538.2,634.1 545.9,635.0 549.4,634.7C550.7,634.6 553.4,634.5 555.6,634.5ZM583.9,630.5C594.0,628.1 605.6,623.6 612.8,619.4C625.3,612.0 632.3,602.3 629.2,596.5C626.6,591.3 617.1,583.3 607.9,578.5C605.1,577.1 604.1,577.6 605.1,580.0C606.2,582.5 605.9,594.8 604.6,599.5C601.0,612.5 592.2,623.5 580.6,629.2C575.5,631.7 576.7,632.2 583.9,630.5ZM562.3,590.5C567.3,588.3 570.5,583.8 570.5,579.1C570.5,574.5 568.6,571.3 564.5,569.3C559.8,566.9 555.6,567.5 551.7,571.1C548.5,574.0 547.5,576.3 547.5,580.2C547.5,585.5 549.1,588.1 553.8,590.3C556.8,591.7 559.5,591.8 562.3,590.5ZM880.6,573.3C874.3,560.0 866.9,553.0 847.5,542.0C829.5,531.8 820.2,524.2 813.7,514.2C809.1,507.2 806.0,498.8 805.0,490.3C804.3,484.9 804.6,471.3 805.5,466.5C805.7,465.0 806.4,461.1 807.0,457.8C808.6,449.2 809.5,445.5 810.2,445.5C810.6,445.5 812.6,448.5 814.8,452.1C821.5,463.6 829.0,472.5 837.9,479.9C845.1,485.8 848.4,488.1 848.7,487.5C848.9,487.3 847.9,484.7 846.6,481.9C837.3,462.5 832.7,443.3 832.8,424.5C832.8,411.0 833.6,408.5 836.0,414.6C839.4,423.5 845.1,432.8 852.9,442.0C855.4,444.9 855.6,443.7 854.3,435.7C845.6,386.1 845.9,348.1 855.3,310.2C865.9,267.7 886.8,230.0 923.8,187.2C934.5,174.8 952.4,155.9 953.2,156.2C953.9,156.4 953.9,156.4 952.0,167.2C949.6,181.8 949.3,184.7 949.3,196.8C949.3,220.6 954.2,241.1 967.8,274.2C971.4,282.9 971.5,283.3 973.0,293.8C978.4,329.8 973.1,358.8 952.7,405.2C949.0,413.8 944.0,427.0 941.3,435.6C939.4,441.6 939.2,442.6 939.9,442.9C940.4,443.1 941.3,442.4 942.7,440.7C946.9,435.6 952.8,429.9 956.9,427.0C961.5,423.7 971.4,418.6 973.5,418.4C974.7,418.3 974.7,418.4 974.7,420.3C974.5,423.6 970.6,435.3 967.5,441.8C965.1,446.7 960.5,454.9 952.7,468.2C947.6,477.0 943.9,487.7 942.1,498.2C941.2,504.1 941.0,521.0 941.9,525.8C942.7,530.4 942.2,530.5 936.2,527.2C933.5,525.7 930.1,523.6 928.6,522.5C927.2,521.4 925.7,520.5 925.5,520.5C925.2,520.5 923.8,521.7 922.5,523.2C921.2,524.6 919.2,526.5 918.0,527.2C915.7,528.9 915.5,529.3 917.3,530.0C919.6,530.9 918.5,532.0 912.9,534.2C905.1,537.4 901.6,539.4 898.2,542.8C890.7,550.1 886.1,560.4 884.8,573.0C884.5,576.1 884.0,578.7 883.7,578.8C883.5,578.9 882.0,576.4 880.6,573.3ZM716.2,461.0C700.3,459.4 679.4,459.2 667.1,460.5C661.0,461.2 659.6,461.0 659.2,459.1C658.5,456.6 658.7,420.2 659.4,414.2C661.3,398.1 666.1,376.5 667.6,376.5C668.5,376.5 673.5,385.7 690.8,419.2C698.6,434.5 709.0,454.0 710.1,455.6C710.6,456.4 711.3,457.0 711.6,457.0C712.5,457.0 720.9,451.6 725.7,447.9C744.6,433.5 761.7,412.7 773.9,389.1C778.3,380.6 784.4,366.5 786.2,360.6C786.4,360.0 786.9,359.5 787.3,359.5C788.0,359.5 788.0,361.1 787.7,372.1C787.4,385.6 786.6,394.2 784.9,402.2C779.3,429.6 759.5,453.9 738.0,460.0C733.7,461.2 723.1,461.7 716.2,461.0Z"/></symbol></svg>
+
+<nav><div class="c">
+ <a class="logo" href="#"><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><span>Neska <em>Agent</em></span></a>
+ <div class="links"><a href="#que-fa">Què fa</a><a href="#dia">El dia a dia</a><a href="#prova">Prova-la</a><a href="#com">Com hi treballem</a><a href="#preguntes">Preguntes</a></div>
+ <span class="sp"></span><a class="in" href="https://prova.neska.cat">Entrar</a><a class="btn s" href="#contacte">Parlem</a>
+</div></nav>
+
+<!-- 1 HERO -->
+<section class="hero"><div class="c">
+ <div class="top">
+  <div>
+   <div class="pill"><i></i>Agent d'IA per a empreses · en català</div>
+   <h1>L'agent d'IA de la teva empresa.<span class="g">Tu portes el negoci.</span><span class="g">Neska, la paperassa.</span></h1>
+   <div class="cta"><a class="btn" href="#contacte">Reserva una trucada</a><a class="btn gh" href="#prova">Prova la demo</a></div>
+   <div class="note"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Al teu servidor privat, a la UE. Et demana permís abans de tocar res.</div>
+  </div>
+  <svg class="bigdog dog" viewBox="126 80 985 1126"><g class="head"><use href="#dg" x="126" y="80" width="985" height="1126"/><ellipse class="lid" cx="594" cy="597" rx="122" ry="76"/></g></svg>
+ </div>
+ <div class="panel hp">
+  <div class="win">
+   <aside class="side">
+    <div class="lg"><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg>Neska</div>
+    <div class="it on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Inici</div>
+    <div class="it"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Et necessita<b>1</b></div>
+    <div class="it"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Fetes</div>
+    <div class="sec">L'empresa</div>
+    <div class="it"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg>Cervell</div>
+    <div class="it"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Programes</div>
+    <div class="it"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg>Fitxers</div>
+    <div class="srv"><i></i>Servidor privat · UE</div>
+   </aside>
+   <div class="main">
+    <div class="bar"><b>Factures de la setmana</b><span>· Comptabilitat</span></div>
+    <div class="chat" data-chat data-loop data-hero>
+     <div class="m u" data-type>Entra les factures de proveïdors d'aquesta setmana i avisa'm si alguna no quadra.</div>
+     <div class="m s" data-d="800"><i></i>He trobat 6 factures al correu<small>Gmail</small></div>
+     <div class="m s" data-d="800" data-act="rows"><i></i>Les entro a Sage i les comparo amb les comandes<small>Sage</small></div>
+     <div class="m n" data-think><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><div class="t">Fet. He entrat 5 factures. La de <b>Peix Fresc Costa</b> porta 120 € més que la comanda.</div></div>
+     <div class="m n" data-d="700" data-act="click"><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><div class="t"><div class="perm" style="margin-top:0"><small>Necessito el teu permís</small>Envio una reclamació a Peix Fresc Costa amb la diferència?<div class="bt"><span class="ok">Permet</span><span>Ara no</span></div></div></div></div>
+     <div class="m s" data-d="600" data-act="claim"><i></i>Reclamació enviada a Peix Fresc Costa<small>Gmail</small></div>
+    </div>
+   </div>
+  </div>
+  <div class="float prog"><div class="ph"><span class="ai">S</span><b>Sage</b><span class="mono">Factures · setm. 48</span></div>
+   <div class="pr"><span>Cellers del Montgrí</span><em>412,50 €</em><span class="tagp p">pendent</span></div>
+   <div class="pr"><span>Forn Sant Pere</span><em>96,20 €</em><span class="tagp p">pendent</span></div>
+   <div class="pr pf"><span>Peix Fresc Costa</span><em>1.840 €</em><span class="tagp p">pendent</span></div>
+   <div class="pr"><span>Neteges Puig</span><em>230,00 €</em><span class="tagp p">pendent</span></div>
+   <div class="pr"><span>Fruites Vidal</span><em>318,75 €</em><span class="tagp p">pendent</span></div>
+   <div class="pr"><span>Gas Natural</span><em>187,40 €</em><span class="tagp p">pendent</span></div>
+  </div>
+  <div class="float hrs"><span class="mono">Aquesta setmana</span><span class="k"><span data-count="11">11</span> h</span>de feina estalviada</div>
+  <svg class="cur" viewBox="0 0 24 24"><path d="M5 2.5l14.5 9-6.4 1.3L9.6 19z"/></svg>
+ </div>
+</div></section>
+
+<!-- 2 TRUST -->
+<section class="trust"><div class="c">
+ <p class="big">Feta per a empreses d'aquí. <span>Parla català, coneix casa teva i treballa amb els teus programes.</span></p>
+ <div class="st"><b>Servidor privat</b><span class="sm mut">Un per empresa, a la UE. Les dades no surten de casa.</span></div>
+ <div class="st"><b>Tu tens l'última paraula</b><span class="sm mut">Enviar, pagar o esborrar sempre passa per tu.</span></div>
+</div></section>
+
+<!-- 3 PILLARS -->
+<section id="que-fa"><div class="c">
+ <div class="hd"><h2>Factures, correus i informes.<span class="g">Tot en una conversa.</span></h2></div>
+ <div class="pil">
+  <div><span class="n">01</span><h3>Factures</h3><p>Les llegeix, les compara amb la comanda i les entra al programa.</p><a class="lnk" href="#f1">Veure factures →</a>
+   <div class="ui"><div class="card"><div class="row"><span>F-2291 · Peix Fresc</span><span class="tagp w">no quadra</span></div><div class="row"><span>F-0932 · Cellers</span><span class="tagp">entrada</span></div><div class="row"><span>F-1187 · Forn Sant Pere</span><span class="tagp">entrada</span></div><div class="row"><span>F-0451 · Neteges Puig</span><span class="tagp">entrada</span></div></div></div></div>
+  <div><span class="n">02</span><h3>Correus</h3><p>Prepara la resposta amb el vostre to. Tu només dius sí o no.</p><a class="lnk" href="#f2">Veure correus →</a>
+   <div class="ui"><div class="perm" style="margin-top:0;box-shadow:0 14px 30px -18px rgba(60,30,10,.3)"><small>Necessito el teu permís</small>Envio la resposta a en Marc confirmant el dijous a les 10?<div class="bt"><span>Permet</span><span>Ara no</span></div></div></div></div>
+  <div><span class="n">03</span><h3>Informes</h3><p>El resum de la setmana, a punt el dilluns a primera hora.</p><a class="lnk" href="#f3">Veure informes →</a>
+   <div class="ui"><div class="card"><div class="row"><span>Vendes · setmana 48</span><span class="mono">+8 %</span></div><div class="bars"><i style="height:48%"></i><i style="height:40%"></i><i style="height:55%"></i><i style="height:62%"></i><i style="height:84%"></i><i class="hl" style="height:100%"></i><i style="height:74%"></i></div></div></div></div>
+ </div>
+</div></section>
+
+<!-- 4 CONNECTIONS -->
+<section id="connexions" style="padding-top:0"><div class="c">
+ <div class="hd"><span class="lab">Connexions</span><h2>No canvies de programes.<span class="g">Neska hi entra per tu.</span></h2><p class="sub">Es connecta amb el que ja feu servir, d'un en un i amb els permisos que tu li donis.</p></div>
+ <div class="conwrap">
+ <div class="con">
+  <div><h3>Correu</h3><p>Llegeix, ordena i prepara respostes.</p><div class="lgs"><span><svg viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>Gmail</span><span>Outlook</span></div></div>
+  <div><h3>Comptabilitat</h3><p>Entra factures i treu quadres.</p><div class="lgs"><span><svg viewBox="0 0 24 24"><path d="M2.702 5.316C1.167 5.316 0 6.48 0 7.972c0 1.635 1.167 2.267 2.46 2.655 1.224.387 1.804.818 1.804 1.666 0 .86-.64 1.465-1.477 1.465-.84 0-1.566-.604-1.566-1.535 0-.516.242-.647.242-.934 0-.33-.227-.574-.599-.574-.423 0-.864.647-.864 1.566 0 1.48 1.266 2.57 2.787 2.57 1.535 0 2.701-1.163 2.701-2.656 0-1.623-1.166-2.267-2.472-2.655-1.209-.372-1.792-.818-1.792-1.666 0-.845.626-1.45 1.463-1.45.867 0 1.565.617 1.577 1.465.016.388.285.617.599.617a.592.592 0 0 0 .61-.647c-.027-1.48-1.263-2.543-2.771-2.543zm6.171 9.52c.683 0 1.21-.23 1.21-.69a.57.57 0 0 0-.557-.574c-.2 0-.341.085-.668.085-.882 0-1.577-.76-1.577-1.65 0-.962.71-1.725 1.608-1.725 1.009 0 1.65.775 1.65 1.895v2.054c0 .36.284.604.625.604.327 0 .61-.244.61-.604v-2.097c0-1.72-1.178-2.984-2.858-2.984-1.566 0-2.86 1.22-2.86 2.856 0 1.58 1.282 2.83 2.817 2.83zm6.257 3.848c1.535 0 2.701-1.163 2.701-2.656 0-1.635-1.166-2.267-2.472-2.655-1.209-.387-1.792-.818-1.792-1.666s.64-1.465 1.463-1.465c.84 0 1.577.604 1.577 1.535 0 .519-.241.647-.241.934 0 .33.226.574.583.574.441 0 .882-.647.882-1.566 0-1.48-1.278-2.57-2.801-2.57-1.535 0-2.687 1.163-2.687 2.656 0 1.623 1.152 2.267 2.46 2.655 1.224.372 1.804.818 1.804 1.666 0 .86-.64 1.45-1.462 1.45-.883 0-1.566-.601-1.578-1.465-.015-.388-.3-.604-.598-.604-.327 0-.626.216-.61.631.011 1.499 1.247 2.546 2.77 2.546zm6.171-3.849c.795 0 1.424-.229 1.862-.503.426-.272.595-.504.595-.76 0-.272-.2-.516-.568-.516-.441 0-.795.66-1.877.66-.952 0-1.707-.76-1.707-1.722 0-.95.725-1.724 1.635-1.724.982 0 1.508.647 1.508 1.062 0 .116-.085.174-.2.174h-1.194c-.326 0-.568.216-.568.503 0 .314.242.546.568.546h1.636c.625 0 1.009-.33 1.009-.89 0-1.408-1.194-2.512-2.774-2.512-1.566 0-2.83 1.263-2.83 2.84s1.312 2.842 2.905 2.842z"/></svg>Sage</span><span>A3</span><span>Holded</span></div></div>
+  <div><h3>Vendes i clients</h3><p>Actualitza fitxes i comandes.</p><div class="lgs"><span><svg viewBox="0 0 24 24"><path d="M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"/></svg>HubSpot</span><span><svg viewBox="0 0 24 24"><path d="M15.337 23.979l7.216-1.561s-2.604-17.613-2.625-17.73c-.018-.116-.114-.192-.211-.192s-1.929-.136-1.929-.136-1.275-1.274-1.439-1.411c-.045-.037-.075-.057-.121-.074l-.914 21.104h.023zM11.71 11.305s-.81-.424-1.774-.424c-1.447 0-1.504.906-1.504 1.141 0 1.232 3.24 1.715 3.24 4.629 0 2.295-1.44 3.76-3.406 3.76-2.354 0-3.54-1.465-3.54-1.465l.646-2.086s1.245 1.066 2.28 1.066c.675 0 .975-.545.975-.932 0-1.619-2.654-1.694-2.654-4.359-.034-2.237 1.571-4.416 4.827-4.416 1.257 0 1.875.361 1.875.361l-.945 2.715-.02.01zM11.17.83c.136 0 .271.038.405.135-.984.465-2.064 1.639-2.508 3.992-.656.213-1.293.405-1.889.578C7.697 3.75 8.951.84 11.17.84V.83zm1.235 2.949v.135c-.754.232-1.583.484-2.394.736.466-1.777 1.333-2.645 2.085-2.971.193.501.309 1.176.309 2.1zm.539-2.234c.694.074 1.141.867 1.429 1.755-.349.114-.735.231-1.158.366v-.252c0-.752-.096-1.371-.271-1.871v.002zm2.992 1.289c-.02 0-.06.021-.078.021s-.289.075-.714.21c-.423-1.233-1.176-2.37-2.508-2.37h-.115C12.135.209 11.669 0 11.265 0 8.159 0 6.675 3.877 6.21 5.846c-1.194.365-2.063.636-2.16.674-.675.213-.694.232-.772.87-.075.462-1.83 14.063-1.83 14.063L15.009 24l.927-21.166z"/></svg>Shopify</span><span>Cuiner</span></div></div>
+  <div><h3>Fitxers</h3><p>Troba, reanomena i arxiva.</p><div class="lgs"><span><svg viewBox="0 0 24 24"><path d="M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z"/></svg>Drive</span><span>Excel</span><span>El vostre servidor</span></div></div>
+  <div class="own"><h3>El teu programa</h3><p>Si teniu un programa fet a mida, també s'hi connecta.</p><div class="lgs"><span>A mida</span></div></div>
+ </div>
+ <svg class="wires" aria-hidden="true"></svg>
+ <div class="hub"><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><b>Neska</b><span class="mono">Un sol lloc per a tot</span></div>
+ </div>
+ <p class="morecon">I molts més. Si un programa no es pot connectar, t'ho diem a l'auditoria, abans de començar.</p>
+</div></section>
+
+<!-- 5 FEATURES -->
+<section id="dia" style="padding-top:0"><div class="c">
+ <div class="hd"><span class="lab">El dia a dia</span><h2>Delega la paperassa.<span class="g">I alguna cosa més.</span></h2><p class="sub">Neska fa la feina dins dels teus programes, la comprova abans de dir «fet» i ho deixa tot apuntat.</p></div>
+ <div class="tabs">
+  <a class="on" href="#f1"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span><b>Factures</b><small>Del correu al programa</small></span><i class="pb"><i></i></i></a>
+  <a href="#f2"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><b>Correus</b><small>Amb el vostre to</small></span><i class="pb"><i></i></i></a>
+  <a href="#f3"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span><b>Informes</b><small>Fets sols</small></span><i class="pb"><i></i></i></a>
+  <a href="#f4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="20" r="2"/><path d="M7 7l3 3M17 7l-3 3M12 15v3"/></svg><span><b>Cervell</b><small>El que sap l'empresa</small></span><i class="pb"><i></i></i></a>
+ </div>
+ <div class="story">
+  <div class="stx">
+<div class="sb" id="f1" data-i="0"><div class="tx"><span class="lab">Factures</span><h3>Les factures, entrades soles.</h3><p>Del correu al programa de comptabilitat, sense reenviar res a ningú.</p>
+   <ul><li>Les troba al correu i a les carpetes</li><li>Les compara amb la comanda</li><li>Les entra i t'avisa si un import no quadra</li></ul><a class="lnk" href="#prova">Prova-ho a la demo →</a></div></div>
+<div class="sb" id="f2" data-i="1"><div class="tx"><span class="lab">Correus</span><h3>Els correus, amb el teu to.</h3><p>Demana-li en una frase. Ella escriu la resposta i te l'ensenya abans d'enviar-la.</p>
+   <ul><li>Coneix els clients i proveïdors de l'empresa</li><li>Escriu com escriviu vosaltres</li><li>No envia res sense el teu permís</li></ul><a class="lnk" href="#prova">Prova-ho a la demo →</a></div></div>
+<div class="sb" id="f3" data-i="2"><div class="tx"><span class="lab">Informes</span><h3>L'informe, abans del cafè.</h3><p>Vendes, despeses o hores. Li preguntes com ho faries a una persona de l'equip.</p>
+   <ul><li>Treu les dades dels teus programes</li><li>En Excel, en PDF o en una frase</li><li>Cada dilluns, sense que l'hi demanis</li></ul><a class="lnk" href="#prova">Prova-ho a la demo →</a></div></div>
+<div class="sb" id="f4" data-i="3"><div class="tx"><span class="lab">Cervell</span><h3>Tot el que sap l'empresa, en una pregunta.</h3><p>Proveïdors, processos i decisions. El recollim a l'auditoria i creix cada dia amb l'equip.</p>
+   <ul><li>Respon amb el que sap de casa teva</li><li>Aprèn sola i t'ho diu</li><li>Cada persona té el seu espai privat</li></ul><a class="lnk" href="#com">Com el muntem →</a></div></div>
+  </div>
+  <div class="sstage"><div class="sst">
+<div class="panel spn on" data-i="0"><div class="box">
+   <div class="bh"><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><b>Factures de proveïdors</b><span class="mono">Setmana 48 · 6 documents</span></div>
+   <table class="ktab"><tr><th>Proveïdor</th><th>Data</th><th style="text-align:right">Import</th><th>Estat</th></tr>
+    <tr><td>Cellers del Montgrí</td><td class="mut">25 nov</td><td class="n">412,50 €</td><td><span class="tagp">entrada</span></td></tr>
+    <tr><td>Forn Sant Pere</td><td class="mut">25 nov</td><td class="n">96,20 €</td><td><span class="tagp">entrada</span></td></tr>
+    <tr class="hl"><td>Peix Fresc Costa</td><td class="mut">26 nov</td><td class="n">1.840,00 €</td><td><span class="tagp w">+120 €</span></td></tr>
+    <tr><td>Neteges Puig</td><td class="mut">27 nov</td><td class="n">230,00 €</td><td><span class="tagp">entrada</span></td></tr>
+    <tr><td>Fruites Vidal</td><td class="mut">28 nov</td><td class="n">318,75 €</td><td><span class="tagp">entrada</span></td></tr>
+    <tr><td>Gas Natural</td><td class="mut">28 nov</td><td class="n">187,40 €</td><td><span class="tagp">entrada</span></td></tr></table>
+   <div class="chat" data-chat><div class="m n" data-think><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><div class="t">La de Peix Fresc Costa porta 120 € més que la comanda C-118. Vols que els ho reclami?</div></div></div>
+  </div></div>
+<div class="panel spn" data-i="1"><div class="box">
+   <div class="bh"><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><b>Neska</b><span class="mono">Correu</span></div>
+   <div class="chat" data-chat>
+    <div class="m u" data-type>Respon a en Marc que dijous a les 10 ens va bé.</div>
+    <div class="m n" data-think><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><div class="t">Aquí tens l'esborrany:
+     <div class="card"><div class="row"><span class="mono">Per a Marc Soler · Re: Visita al magatzem</span></div><div class="row" style="display:block;color:var(--ink2)">Hola Marc, dijous a les 10 ens va perfecte. T'esperem al magatzem. Una abraçada!</div></div></div></div>
+    <div class="m n" data-d="900"><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><div class="t"><div class="perm" style="margin-top:0"><small>Necessito el teu permís</small>L'envio ara?<div class="bt"><span>Permet</span><span>Ara no</span></div></div></div></div>
+   </div>
+  </div></div>
+<div class="panel spn" data-i="2"><div class="box">
+   <div class="bh"><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><b>Neska</b><span class="mono">Informes</span></div>
+   <div class="chat" data-chat>
+    <div class="m u" data-type>Com ha anat la setmana?</div>
+    <div class="m n" data-think><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><div class="t">Bona setmana: <b>18.420 €</b> en vendes, un 8 % més que l'anterior. El dissabte va ser el millor dia.
+     <div class="card"><div class="bars" style="height:120px;padding-top:16px"><i style="height:48%"></i><i style="height:40%"></i><i style="height:55%"></i><i style="height:62%"></i><i style="height:84%"></i><i class="hl" style="height:100%"></i><i style="height:74%"></i></div><div class="row"><span class="mono">Setmana 48</span><span class="tagp">PDF a punt</span></div></div></div></div>
+   </div>
+  </div></div>
+<div class="panel spn" data-i="3"><div class="box">
+   <div class="bh"><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><b>Neska</b><span class="mono">Cervell</span></div>
+   <div class="chat" data-chat>
+    <div class="m u" data-type>Quins dies passa el proveïdor de verdura?</div>
+    <div class="m n" data-think><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><div class="t">Fruites Vidal passa dimarts i divendres, abans de les 9. Les comandes s'han de fer el dia abans, fins a les 18 h.<div class="learn">Ho tinc de la reunió de compres del 12 de novembre.</div></div></div>
+    <div class="m u" data-type>A partir de gener també passarà els dijous.</div>
+    <div class="m n" data-think><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg><div class="t">Entesos.<div class="learn">He après que Fruites Vidal passarà també els dijous a partir de gener; ho tindré en compte.</div></div></div>
+   </div>
+  </div></div>
+  </div></div>
+ </div>
+</div></section>
+
+<!-- 6 DEMO -->
+<section class="demo" id="prova"><div class="c">
+ <div class="hd"><span class="lab">Prova-la</span><h2>Dona-li una ordre.<span class="g">Mira com treballa.</span></h2><p class="sub">Tria el tipus d'empresa i segueix els quatre passos, o escriu el que vulguis.</p></div>
+ <iframe id="dmo" loading="lazy" src="demo.html?embed" title="Demo de Neska"></iframe>
+ <p class="cap">Demo amb dades d'exemple. A la teva empresa, amb els teus programes.</p>
+</div></section>
+
+<!-- 7 COMPARE -->
+<section id="diferencia"><div class="c">
+ <div class="hd"><span class="lab">El problema</span><h2>Hores de feina bona,<span class="g">perdudes copiant i buscant.</span></h2><p class="sub">Prem l'interruptor i mira què canvia quan Neska entra a l'equip.</p></div>
+ <div class="tog"><button class="sw" role="switch" aria-checked="false" aria-label="Avui o amb Neska"><span>Avui</span><span>Amb Neska</span><i></i></button></div>
+ <div class="cmp2"><div class="cr2" style="--i:0"><dt>Factures</dt><dd><span class="o">Algú les obre i les copia a mà al programa.</span><span class="n">Les llegeix, les compara i les entra.</span></dd></div><div class="cr2" style="--i:1"><dt>Correus</dt><dd><span class="o">Es responen un per un, quan es pot.</span><span class="n">Esborrany amb el vostre to. Tu dius sí o no.</span></dd></div><div class="cr2" style="--i:2"><dt>Informes</dt><dd><span class="o">Divendres a la tarda, amb l'Excel obert.</span><span class="n">Dilluns a primera hora, fets sols.</span></dd></div><div class="cr2" style="--i:3"><dt>Coneixement</dt><dd><span class="o">Al cap de qui fa anys que hi és.</span><span class="n">Al Cervell de l'empresa, per a tot l'equip.</span></dd></div><div class="cr2" style="--i:4"><dt>Si hi ha un error</dt><dd><span class="o">Te n'adones quan ja és tard.</span><span class="n">Ho comprova abans de dir «fet» i t'avisa.</span></dd></div></div>
+ <div class="ctas"><a class="btn" href="#contacte">Reserva una trucada</a><a class="btn gh" href="#com">Com hi treballem</a></div>
+</div></section>
+
+<!-- 8 HOW WE WORK (pricing slot) -->
+<section id="com" style="padding-top:0"><div class="c">
+ <div class="hd"><span class="lab">Com hi treballem</span><h2>No t'enviem un accés i adeu.<span class="g">Venim i la deixem treballant.</span></h2><p class="sub">Primer entenem la feina. Després et donem un preu tancat, sense sorpreses.</p></div>
+ <div class="plans">
+  <div class="plan"><div class="t"><b style="font-weight:500">Auditoria</b><span class="mono">Pas 1</span></div>
+   <div class="big">Entenem la feina.<span> Abans de tocar res.</span></div>
+   <ul><li>Parlem amb cada departament</li><li>Trobem on es perden les hores</li><li>Et lliurem un pla de feina per escrit</li><li>Preu tancat per a la resta</li></ul>
+   <div class="b"><a class="btn" href="#contacte">Reserva una trucada</a></div></div>
+  <div class="plan"><div class="t"><b style="font-weight:500">Neska a l'equip</b><span class="mono">Pas 2</span></div>
+   <div class="big">La posem a treballar.<span> I ens quedem.</span></div>
+   <ul><li>Muntem el Cervell de l'empresa</li><li>Connectem els vostres programes, d'un en un</li><li>Formem l'equip</li><li>Manteniment i millores cada mes</li></ul>
+   <div class="b"><a class="btn gh" href="#contacte">Parlem-ne</a></div></div>
+ </div>
+ <div class="strip"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><div><b style="font-weight:500">Les vostres dades no surten de casa.</b> <span>Neska viu en un servidor privat només per a la vostra empresa, a la UE, i es pot connectar al vostre propi servidor. No entrenem cap model amb les vostres dades.</span></div></div>
+</div></section>
+
+<!-- 9 FAQ -->
+<section class="faq" id="preguntes" style="padding-top:0"><div class="c">
+ <div><h2>Preguntes<span class="g">freqüents.</span></h2></div>
+ <div>
+  <details open><summary>Hem de canviar de programes?</summary><p>No. Neska treballa amb els que ja teniu. Si algun no es pot connectar, t'ho diem a l'auditoria, abans de començar.</p></details>
+  <details><summary>On viuen les nostres dades?</summary><p>En un servidor privat només per a la vostra empresa, a la UE. També es pot connectar al vostre propi servidor per treballar amb els fitxers que ja hi teniu. No entrenem cap model amb les vostres dades.</p></details>
+  <details><summary>Substitueix persones de l'equip?</summary><p>No. Treu de sobre la feina repetitiva perquè l'equip es dediqui al que només poden fer ells.</p></details>
+  <details><summary>Cal saber d'informàtica per fer-la servir?</summary><p>No. Si saps escriure un missatge, saps fer servir Neska.</p></details>
+  <details><summary>Què passa si s'equivoca?</summary><p>Les accions importants demanen el teu permís, comprova la feina abans de dir «fet», tot queda registrat i es pot desfer.</p></details>
+  <details><summary>Quant costa?</summary><p>Depèn dels programes i de la feina. Et donem un preu tancat després de l'auditoria.</p></details>
+  <details><summary>Cada treballador veu el que fan els altres?</summary><p>No. El coneixement de l'empresa és compartit, però el que és privat d'una persona no ho veu ningú més.</p></details>
+ </div>
+</div></section>
+
+<!-- 10 CLOSING -->
+<section class="end" id="contacte" style="padding-top:0"><div class="c">
+ <div class="panel">
+  <div><h2>Menys paperassa.<span class="g" style="color:#8c6a52">Més temps per a l'equip.</span></h2>
+   <p class="sub">Explica'ns la teva empresa en 30 minuts i et diem on et pot ajudar Neska.</p>
+   <div class="cta"><a class="btn">Reserva una trucada</a><a class="btn gh" href="mailto:hola@neska.cat">hola@neska.cat</a></div>
+   <div class="chips"><span>Sense compromís</span><span>En català</span><span>Servidor privat</span></div></div>
+  <div class="who"><b>Per a qui és?</b>
+   <a href="#prova" data-sec="rest">Tinc un restaurant<span>→</span></a>
+   <a href="#prova" data-sec="com">Tinc una botiga<span>→</span></a>
+   <a href="#prova" data-sec="ser">Tinc una empresa de serveis<span>→</span></a></div>
+ </div>
+</div></section>
+
+<footer><div class="c">
+ <div class="top"><h2>Tota la teva empresa,<span class="g">en una conversa.</span></h2><div class="cta" style="display:flex;gap:12px"><a class="btn acc" href="#contacte">Reserva una trucada</a></div></div>
+ <div class="cols">
+  <div><b>Producte</b><a href="#que-fa">Què fa</a><a href="#connexions">Connexions</a><a href="#prova">Demo</a></div>
+  <div><b>Empresa</b><a href="#com">Com hi treballem</a><a href="#preguntes">Preguntes</a><a href="#contacte">Contacte</a></div>
+  <div><b>Legal</b><a>Avís legal</a><a>Privadesa</a><a>Galetes</a></div>
+  <div><b>Accés</b><a href="https://prova.neska.cat">Entrar a Neska</a></div>
+ </div>
+ <div class="bot"><span>© 2026 Neska Agent</span><span>Fet a Catalunya</span></div>
+ <div class="word"><span>Neska</span><svg class="dog" viewBox="126 80 985 1126"><use href="#dg" x="126" y="80" width="985" height="1126"/></svg></div>
+</div></footer>
+
+<script>
+(()=>{const still=/still/.test(location.search);const sl=ms=>new Promise(r=>setTimeout(r,ms));
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const boxes=$$('[data-chat]');
+boxes.forEach(b=>{$$('.m[data-type]',b).forEach(m=>m.dataset.full=m.textContent)});
+/* hero program */
+const hp=$('.hp'),cur=$('.cur'),rows=$$('.prog .pr');
+const tag=(r,cls,txt)=>{const t=$('.tagp',r);t.className='tagp '+cls;t.textContent=txt};
+const ACT={
+ async rows(){for(const r of rows){r.classList.add('flash');await sl(260);if(r.classList.contains('pf'))tag(r,'w','+120 €');else tag(r,'','entrada');setTimeout(()=>r.classList.remove('flash'),500)}},
+ async click(b){const btn=$('.perm .ok',b);if(!btn||!hp)return;const pr=hp.getBoundingClientRect(),br=btn.getBoundingClientRect();
+  cur.style.transition='none';cur.style.left='88%';cur.style.top='100%';cur.offsetWidth;cur.style.transition='';cur.classList.add('on');await sl(60);
+  cur.style.left=(br.left-pr.left+br.width*.55)+'px';cur.style.top=(br.top-pr.top+br.height*.5)+'px';await sl(1000);
+  cur.classList.add('cl');btn.classList.add('pr2');await sl(180);cur.classList.remove('cl');btn.classList.remove('pr2');
+  btn.closest('.perm').classList.add('done');btn.textContent='Permès ✓';await sl(500);cur.classList.remove('on')},
+ async claim(){const r=$('.prog .pf');if(r){r.classList.add('flash');tag(r,'d','reclamada');setTimeout(()=>r.classList.remove('flash'),600)}},
+ reset(b){rows.forEach(r=>tag(r,'p','pendent'));const p=$('.perm',b);if(p){p.classList.remove('done');$('.ok',p).textContent='Permet'}}
+};
+async function play(b){const ms=$$('.m',b);
+ if(b.hasAttribute('data-hero'))ACT.reset(b);
+ for(const m of ms){m.classList.remove('in');if(m.dataset.full)m.textContent=''}
+ for(const m of ms){
+  if(m.dataset.full){m.classList.add('in','caret');const f=m.dataset.full;for(let i=1;i<=f.length;i++){m.textContent=f.slice(0,i);await sl(i%3?22:34)}await sl(350);m.classList.remove('caret');continue}
+  if(m.hasAttribute('data-think')){const t=document.createElement('div');t.className='m n in';t.innerHTML='<span class="typ"><span></span><span></span><span></span></span>';t.style.paddingLeft='34px';m.before(t);await sl(1100);t.remove()}
+  else await sl(+m.dataset.d||500);
+  m.classList.add('in');await sl(250);
+  if(m.dataset.act&&ACT[m.dataset.act])await ACT[m.dataset.act](b)}
+ if(b.hasAttribute('data-loop')){await sl(5000);play(b)}}
+/* count up */
+function count(el){const n=+el.dataset.count;if(still){el.textContent=n;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+/* wires */
+const cw=$('.conwrap'),wires=$('.wires');
+function drawWires(){if(!cw||getComputedStyle(wires).display=='none')return;const R=cw.getBoundingClientRect(),hub=$('.hub').getBoundingClientRect();
+ const hx=hub.left-R.left+hub.width/2,hy=hub.top-R.top;let s='';
+ $$('.con>div',cw).forEach((c,i)=>{const r=c.getBoundingClientRect();const x=r.left-R.left+r.width/2,y=r.bottom-R.top;const d='M'+x+','+y+' C'+x+','+(y+70)+' '+hx+','+(hy-80)+' '+hx+','+hy;
+  s+='<path d="'+d+'" style="--l:1200"/><circle r="3.5"><animateMotion dur="'+(2.2+i*.3)+'s" begin="'+(i*.4)+'s" repeatCount="indefinite" path="'+d+'"/></circle>'});
+ wires.innerHTML=s}
+drawWires();addEventListener('resize',drawWires);
+/* compare toggle */
+const sw=$('.sw'),cmp=$('.cmp2');
+const setSw=v=>{sw.classList.toggle('on',v);cmp.classList.toggle('on',v);sw.setAttribute('aria-checked',v)};
+sw.addEventListener('click',()=>{sw.dataset.touched=1;setSw(!sw.classList.contains('on'))});
+/* story */
+const sbs=$$('.sb'),sps=$$('.spn'),tabs=$$('.tabs a'),played=new Set();
+function story(){const vh=innerHeight,mid=vh*(innerWidth<=820?.72:.5);let act=0;
+ sbs.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<mid)act=i;
+  const p=Math.max(0,Math.min(1,(mid-r.top)/r.height));const bar=tabs[i]&&$('.pb i',tabs[i]);if(bar)bar.style.width=(p*100)+'%'});
+ sbs.forEach((s,i)=>s.classList.toggle('on',i==act));sps.forEach((p,i)=>p.classList.toggle('on',i==act));tabs.forEach((t,i)=>t.classList.toggle('on',i==act));
+ if(!still&&!played.has(act)){const b=$('[data-chat]',sps[act]);const r=$('.story').getBoundingClientRect();if(b&&r.top<vh*.8){played.add(act);play(b)}}}
+tabs.forEach((t,i)=>t.addEventListener('click',e=>{e.preventDefault();const r=sbs[i].getBoundingClientRect();scrollTo({top:scrollY+r.top-innerHeight*.3,behavior:'smooth'})}));
+addEventListener('scroll',story,{passive:true});story();
+/* per a qui */
+$$('[data-sec]').forEach(a=>a.addEventListener('click',()=>{const f=$('#dmo');if(f)f.src='demo.html?embed&sec='+a.dataset.sec}));
+if(still){document.documentElement.classList.add('still');$$('.m').forEach(m=>m.classList.add('in'));rows.forEach(r=>tag(r,r.classList.contains('pf')?'d':'',r.classList.contains('pf')?'reclamada':'entrada'));
+ const p=$('.hp .perm');if(p){p.classList.add('done');$('.ok',p).textContent='Permès ✓'}
+ $$('[data-count]').forEach(count);if(wires)wires.classList.add('on');const pb=$('.tabs .pb i');if(pb)pb.style.width='40%';setSw(true);
+ $$('.head,.lid').forEach(e=>e.style.animation='none');return}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);
+ if(el.hasAttribute('data-chat'))play(el);
+ else if(el.dataset.count)count(el);
+ else if(el===wires){drawWires();requestAnimationFrame(()=>wires.classList.add('on'))}
+ else if(el===cmp){setTimeout(()=>{if(!sw.dataset.touched)setSw(true)},1400)}}),{threshold:.35});
+const ioh=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){ioh.unobserve(e.target);play(e.target)}}),{threshold:.08});
+boxes.filter(b=>!b.closest('.spn')).forEach(b=>(b.hasAttribute('data-hero')?ioh:io).observe(b));
+$$('[data-count]').forEach(e=>io.observe(e));if(wires)io.observe(wires);if(cmp)io.observe(cmp);
+})();
+</script>
+<script>if(/still/.test(location.search))document.getElementById("dmo").src="demo.html?still&sec=rest&d=0,1&perm=y"</script></body></html>
