@@ -115,3 +115,19 @@ over a git-backed Markdown vault mounted at `/app/cervell`; both modes list it i
   response has called `web_search`, `aprendre_mcp_cervell` is denied for the rest of that
   response (prompt injection from web pages must not reach the shared brain). On only with
   `toolApproval.riskLabels`. The vault also refuses card numbers (Luhn) and IBANs (mod 97).
+
+
+## ChatGPT plan for one person (2026-11-27)
+
+Prova only, see `neska/chatgpt/README.md`. The plan owner's (`NESKA_CHATGPT_OWNER_EMAIL`) two
+modes run on their own ChatGPT plan through OpenAI's "Sign in with ChatGPT" plan usage; everyone
+else keeps Claude. Off unless that variable is set.
+
+- `packages/api/src/agents/neskaChatGPT.ts` + `agents/load.ts`: per-request, server-side swap of
+  the ephemeral agent to the `ChatGPT` custom endpoint for the owner only. Tests in
+  `neskaChatGPT.spec.ts`, `load.spec.ts`.
+- `packages/api/src/endpoints/config/models.ts`: `${VAR}` in a custom endpoint's
+  `models.default` resolves from the environment; unset entries are dropped.
+- `neska/chatgpt/pont.mjs` (compose service `chatgpt`, profile `chatgpt`): holds and refreshes
+  the tokens, checks the owner again, sends only what plan usage accepts, Catalan errors.
+  `neska/chatgpt/entra.mjs`: sign-in on the Mac, sent to the server over SSH.

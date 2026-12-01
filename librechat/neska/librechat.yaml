@@ -134,6 +134,25 @@ endpoints:
       # The shared brain is part of Neska, not an outside connector: it never asks.
       ownTools:
         - '*_mcp_cervell'
+  # ChatGPT plan (prova only, neska/chatgpt/README.md). Never in the menu: the server sends the
+  # plan owner's Ràpid / Intel·ligent here (NESKA_CHATGPT_OWNER_EMAIL), everyone else stays on
+  # Claude. Inert unless ENDPOINTS lists custom. The bridge checks the email header again; the
+  # placeholder is filled on the server, never by the browser. Titles stay on Haiku.
+  custom:
+    - name: ChatGPT
+      apiKey: '${NESKA_CHATGPT_PONT_KEY}'
+      baseURL: 'http://chatgpt:8787/v1'
+      models:
+        default: ['${NESKA_CHATGPT_MODEL_RAPID}', '${NESKA_CHATGPT_MODEL_INTELLIGENT}']
+        fetch: false
+      headers:
+        X-Neska-User-Email: '{{LIBRECHAT_USER_EMAIL}}'
+      addParams:
+        useResponsesApi: true
+      titleConvo: true
+      titleEndpoint: anthropic
+      titleModel: claude-haiku-5-5
+      modelDisplayLabel: Neska
   # One line per block of steps, written by Haiku in plain Catalan, in place of
   # "Ran 19 actions · Codi ×11".
   all:
