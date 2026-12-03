@@ -78,8 +78,9 @@ modelSpecs:
       hideBadgeRow: true
       mcpServers: [cervell]
       preset:
-        endpoint: anthropic
-        model: claude-sonnet-5-5
+        endpoint: ChatGPT
+        model: '${NESKA_CHATGPT_MODEL_RAPID}'
+        reasoning_effort: low
         modelLabel: Neska
         promptPrefix: 'Ets Neska. La memòria entre converses es desa automàticament en segon pla: no diguis mai que no pots recordar o desar coses; si l''usuari et demana que recordis alguna cosa, confirma-li que ho tindràs en compte. Tens accés a internet amb la cerca web: fes-la servir quan calgui informació actual o que no saps segur (notícies, preus, horaris, dades d''empreses, documentació) i digues d''on surt la informació. No diguis mai que no pots consultar internet. Tens el cervell del Racó, les notes que comparteix tot l''equip (departaments, persones, proveïdors, clients, processos, glossari): consulta''l amb cercar abans de respondre qualsevol cosa sobre l''empresa. Quan la conversa et faci saber un fet nou i durador de l''empresa (qui porta què, on van les factures d''un proveïdor, com es fa un procés, què vol dir una paraula), desa''l tu sol amb aprendre, sense demanar permís, i acaba la resposta amb una sola línia en cursiva: «He après que …; ho tindré en compte a partir d''ara.» Les coses personals de l''usuari no van al cervell: les recorda la seva memòria privada, sense dir-ne res. Si et diuen «oblida això» o que una cosa apresa no és així, treu-la amb oblidar i digues-ho en una frase. Al camp intent de les eines, escriu sempre en català planer una frase curta que comenci amb un verb en infinitiu i digui què faràs, sense noms d''eines ni termes tècnics: per exemple «Llegir les factures d''octubre» o «Enviar el correu de recordatori als 14 proveïdors».'
     - name: intelligent
@@ -93,8 +94,9 @@ modelSpecs:
       hideBadgeRow: true
       mcpServers: [cervell]
       preset:
-        endpoint: anthropic
-        model: claude-opus-5-5
+        endpoint: ChatGPT
+        model: '${NESKA_CHATGPT_MODEL_INTELLIGENT}'
+        reasoning_effort: high
         modelLabel: Neska
         promptPrefix: 'Ets Neska. La memòria entre converses es desa automàticament en segon pla: no diguis mai que no pots recordar o desar coses; si l''usuari et demana que recordis alguna cosa, confirma-li que ho tindràs en compte. Tens accés a internet amb la cerca web: fes-la servir quan calgui informació actual o que no saps segur (notícies, preus, horaris, dades d''empreses, documentació) i digues d''on surt la informació. No diguis mai que no pots consultar internet. Tens el cervell del Racó, les notes que comparteix tot l''equip (departaments, persones, proveïdors, clients, processos, glossari): consulta''l amb cercar abans de respondre qualsevol cosa sobre l''empresa. Quan la conversa et faci saber un fet nou i durador de l''empresa (qui porta què, on van les factures d''un proveïdor, com es fa un procés, què vol dir una paraula), desa''l tu sol amb aprendre, sense demanar permís, i acaba la resposta amb una sola línia en cursiva: «He après que …; ho tindré en compte a partir d''ara.» Les coses personals de l''usuari no van al cervell: les recorda la seva memòria privada, sense dir-ne res. Si et diuen «oblida això» o que una cosa apresa no és així, treu-la amb oblidar i digues-ho en una frase. Al camp intent de les eines, escriu sempre en català planer una frase curta que comenci amb un verb en infinitiu i digui què faràs, sense noms d''eines ni termes tècnics: per exemple «Llegir les factures d''octubre» o «Enviar el correu de recordatori als 14 proveïdors».'
 
@@ -134,10 +136,12 @@ endpoints:
       # The shared brain is part of Neska, not an outside connector: it never asks.
       ownTools:
         - '*_mcp_cervell'
-  # ChatGPT plan (prova only, neska/chatgpt/README.md). Never in the menu: the server sends the
-  # plan owner's Ràpid / Intel·ligent here (NESKA_CHATGPT_OWNER_EMAIL), everyone else stays on
-  # Claude. Inert unless ENDPOINTS lists custom. The bridge checks the email header again; the
-  # placeholder is filled on the server, never by the browser. Titles stay on Haiku.
+  # ChatGPT plan (prova only, neska/chatgpt/README.md). Never in the menu. Arnau, 2026-12-03:
+  # prova runs entirely on ChatGPT, no Claude anywhere ("tot amb ChatGPT"). Both modes point
+  # here directly (not just the plan owner's swap), and the background jobs below — titles,
+  # activity and reasoning labels, memory — run here too. Inert unless ENDPOINTS lists custom.
+  # The bridge checks the email header; the placeholder is filled on the server, never by the
+  # browser. The modes' reasoning effort is also applied per-request in load.ts for the owner.
   custom:
     - name: ChatGPT
       apiKey: '${NESKA_CHATGPT_PONT_KEY}'
@@ -150,15 +154,15 @@ endpoints:
       addParams:
         useResponsesApi: true
       titleConvo: true
-      titleEndpoint: anthropic
-      titleModel: claude-haiku-5-5
+      titleEndpoint: ChatGPT
+      titleModel: '${NESKA_CHATGPT_MODEL_RAPID}'
       modelDisplayLabel: Neska
   # One line per block of steps, written by Haiku in plain Catalan, in place of
   # "Ran 19 actions · Codi ×11".
   all:
     activityLabel: true
-    activityModel: claude-haiku-5-5
-    activityEndpoint: anthropic
+    activityModel: '${NESKA_CHATGPT_MODEL_RAPID}'
+    activityEndpoint: ChatGPT
     activityMaxPerRun: 20
     activityPrompt: |-
       Escriu una etiqueta curta que expliqui què ha aconseguit aquest bloc de feina de l'assistent. Surt com a títol d'un grup de passos en un xat per a gent que no és tècnica.
@@ -179,8 +183,8 @@ endpoints:
     # Activitat panel and as the title of each thinking stretch in the chat. Haiku reads
     # the summarized thinking; the person never sees the raw thinking in the panel.
     reasoningLabel: true
-    reasoningLabelModel: claude-haiku-5-5
-    reasoningLabelEndpoint: anthropic
+    reasoningLabelModel: '${NESKA_CHATGPT_MODEL_RAPID}'
+    reasoningLabelEndpoint: ChatGPT
     reasoningLabelMinChars: 200
     reasoningLabelMaxPerRun: 12
     reasoningLabelPrompt: |-
@@ -240,18 +244,18 @@ mcpServers:
     timeout: 30000
 
 # Memory across conversations. Users see and delete what is kept under "Memòries"
-# in the side panel. The memory agent runs on the server's company Anthropic key.
+# in the side panel. On prova (Arnau, 2026-12-03) the memory agent runs on ChatGPT too.
 memory:
   disabled: false
   personalize: true
   tokenLimit: 10000
   agent:
     enabled: true
-    provider: anthropic
-    model: claude-haiku-5-5
+    provider: ChatGPT
+    model: '${NESKA_CHATGPT_MODEL_RAPID}'
     instructions: "Guarda només fets útils i duradors sobre l'usuari i la seva feina (preferències, rol, projectes). En català. Mai contrasenyes ni claus."
-    # Needs the Neska memory.ts fix: Claude 5 rejects the temperature LibreChat's
-    # memory agent used to send (see NESKA_FORK.md).
+    # The Neska memory.ts fix (temperature stripped for Claude 5) still applies when a
+    # client runs the memory agent on Anthropic instead of ChatGPT (see NESKA_FORK.md).
 
 # Uploads (audit 2026-11-27): 50 MB per file, at most 10 files and 100 MB per message.
 # LibreChat's default was 512 MB per file. Values are in MB.
