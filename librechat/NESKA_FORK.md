@@ -131,3 +131,24 @@ else keeps Claude. Off unless that variable is set.
 - `neska/chatgpt/pont.mjs` (compose service `chatgpt`, profile `chatgpt`): holds and refreshes
   the tokens, checks the owner again, sends only what plan usage accepts, Catalan errors.
   `neska/chatgpt/entra.mjs`: sign-in on the Mac, sent to the server over SSH.
+
+
+## Prova fully on ChatGPT (2026-12-03)
+
+Arnau, 2026-12-03: prova runs entirely on ChatGPT, no Claude anywhere ("deixa't de Claudes,
+tot amb ChatGPT"). This supersedes "everyone else keeps Claude" above **for prova only** — other
+clients' configs still ship the Claude defaults.
+
+In `librechat.yaml` the `rapid` and `intelligent` specs now point at the `ChatGPT` custom
+endpoint directly (`${NESKA_CHATGPT_MODEL_RAPID}` / `${NESKA_CHATGPT_MODEL_INTELLIGENT}`, both
+`gpt-6.2-sol`, with `reasoning_effort` low/high), so every prova user — not just the plan owner
+— is on ChatGPT. The background jobs follow: `titleEndpoint`, `activityEndpoint`,
+`reasoningLabelEndpoint` and `memory.agent.provider` are all `ChatGPT` now, where they were
+Anthropic/Haiku. The per-request owner swap in `neskaChatGPT.ts` + `load.ts` still runs and is
+now largely redundant on prova (it only re-applies the owner's reasoning effort); it stays so
+the mechanism is ready for a client who wants the owner-only variant.
+
+Caveat (being verified against the bridge logs): the background jobs run server-side, so whether
+they carry the `X-Neska-User-Email` header the bridge needs is not yet confirmed; if they 403,
+move title/activity/reasoning/memory back to Anthropic for the client and keep only the two modes
+on ChatGPT.
