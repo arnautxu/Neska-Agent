@@ -73,3 +73,11 @@ and restart `app`; everyone is on Claude again.
 - Not verified against the real OpenAI yet: first live sign-in is the acceptance test.
 - Tests: `node --test neska/chatgpt/pont.test.mjs`; `packages/api`:
   `npx jest src/agents/neskaChatGPT.spec.ts src/agents/load.spec.ts`.
+
+## Consum i topall per crida (2026-12-16)
+
+- Cada crida acabada deixa una línia `usage model=… in=… cached=… out=… reasoning=… estimate=…` al
+  log del pont (`docker logs <chatgpt>`), sense cap contingut. Així es pot veure què gasta cada pas.
+- Una crida estimada per sobre de 250.000 tokens d'entrada no s'envia: Neska diu en català que la
+  conversa és massa gran i que n'obris una de nova. `NESKA_CHATGPT_MAX_INPUT_TOKENS` ho canvia (0 = sense topall).
+- Els PDF llargs i els Excel grans ja no arriben sencers al model (vegeu `NESKA_FORK.md`).

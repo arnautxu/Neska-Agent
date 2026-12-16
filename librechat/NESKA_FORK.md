@@ -131,3 +131,21 @@ else keeps Claude. Off unless that variable is set.
 - `neska/chatgpt/pont.mjs` (compose service `chatgpt`, profile `chatgpt`): holds and refreshes
   the tokens, checks the owner again, sends only what plan usage accepts, Catalan errors.
   `neska/chatgpt/entra.mjs`: sign-in on the Mac, sent to the server over SSH.
+
+## Long PDFs and big spreadsheets stay in the sandbox (2026-12-16)
+
+Two questions about one 229-page PDF emptied the ChatGPT plan's 5-hour window: the PDF went
+natively to the model (~694k input tokens) on every step of the turn and on every later turn.
+
+- `packages/api/src/agents/neskaLargeFiles.ts` (+ spec), used by `api/server/controllers/agents/client.js`
+  (`addFileContextToMessage` / `processAttachments`): when the turn can run code, a PDF of more than
+  20 pages (scans with no text layer: more than 60) and a text attachment (Excel as CSV, Word...) of
+  more than 12,000 tokens reach the model as a short Catalan card instead: name, pages or sheets with
+  rows × columns, the sandbox path `/mnt/data/<name>` (provisioned on the first code call), how to
+  read only the pages or rows the question needs, and the first ~2,500 tokens. Stored records never
+  change; the card exists only in that turn's model input. Env: `NESKA_LARGE_FILES=off`,
+  `NESKA_LARGE_FILES_PDF_PAGES`, `NESKA_LARGE_FILES_SCANNED_PDF_PAGES`,
+  `NESKA_LARGE_FILES_TEXT_TOKENS`, `NESKA_LARGE_FILES_PREVIEW_TOKENS`.
+- `neska/chatgpt/pont.mjs`: refuses a call estimated above 250,000 input tokens
+  (`NESKA_CHATGPT_MAX_INPUT_TOKENS`, 0 = off) with a Catalan message, and logs one
+  `usage model= in= cached= out= reasoning= estimate=` line per finished call (never content).

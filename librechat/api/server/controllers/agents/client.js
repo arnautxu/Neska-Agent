@@ -214,7 +214,9 @@ const {
   getChatProjectContextKey,
   isTemporaryTurn,
   hasEntityEmbeddings,
+  createNeskaLargeFileCompactor,
 } = require('@librechat/api');
+const { getStrategyFunctions: getNeskaStrategyFunctions } = require('~/server/services/Files/strategies');
 const {
   Run,
   Callback,
@@ -429,7 +431,68 @@ class AgentClient extends BaseClient {
     }
   }
 
+  /**
+   * Neska: long PDFs and big spreadsheets reach the model as a short card pointing at the
+   * sandbox copy, not whole (neskaLargeFiles.ts). Same view for text context and documents.
+   */
+  async neskaCompactLargeFiles(attachments, fileConsumers) {
+    if (!Array.isArray(attachments) || attachments.length === 0) {
+      return { files: attachments, compacted: new Set() };
+    }
+    if (this.neskaLargeFileCompactor === undefined) {
+      this.neskaLargeFileCompactor = createNeskaLargeFileCompactor({
+        req: this.options.req,
+        getStrategyFunctions: getNeskaStrategyFunctions,
+        countTokens: (text) => countTokens(text),
+      });
+    }
+    if (!this.neskaLargeFileCompactor) {
+      return { files: attachments, compacted: new Set() };
+    }
+    const consumers = fileConsumers ?? this.options.agent?.fileConsumers;
+    try {
+      const result = await this.neskaLargeFileCompactor(attachments, {
+        executeCode: consumers?.executeCode === true,
+        deliveryPathOf: (file) => this.getAttachmentDeliveryPath(file, fileConsumers),
+      });
+      if (result.compacted.size > 0) {
+        logger.info(
+          `[Neska] ${result.compacted.size} large attachment(s) sent as a sandbox card instead of whole`,
+        );
+      }
+      return result;
+    } catch (error) {
+      logger.warn('[Neska] large attachment check failed; sending files as before', error);
+      return { files: attachments, compacted: new Set() };
+    }
+  }
+
+  async addFileContextToMessage(message, attachments, fileConsumers) {
+    const { files } = await this.neskaCompactLargeFiles(attachments, fileConsumers);
+    return await super.addFileContextToMessage(message, files, fileConsumers);
+  }
+
   async processAttachments(message, attachments, fileConsumers) {
+    const { files: compactedFiles, compacted } = await this.neskaCompactLargeFiles(
+      attachments,
+      fileConsumers,
+    );
+    if (compacted.size === 0) {
+      return await this.processAttachmentsUncompacted(message, attachments, fileConsumers);
+    }
+    /* The cards are this turn's model input only: hand back the stored records. */
+    const originals = new Map((attachments ?? []).map((file) => [file?.file_id, file]));
+    const processed = await this.processAttachmentsUncompacted(
+      message,
+      compactedFiles,
+      fileConsumers,
+    );
+    return (processed ?? []).map((file) =>
+      file?.file_id && compacted.has(file.file_id) ? (originals.get(file.file_id) ?? file) : file,
+    );
+  }
+
+  async processAttachmentsUncompacted(message, attachments, fileConsumers) {
     const modelBoundAttachments = this.getModelBoundAttachmentsForEndpoint(attachments);
     const processableAttachments = this.getProcessableAttachmentsForEndpoint(
       attachments,
