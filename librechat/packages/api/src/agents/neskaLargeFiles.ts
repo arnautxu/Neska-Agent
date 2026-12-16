@@ -106,6 +106,10 @@ export function buildNeskaFileCard(facts: NeskaFileFacts): string {
     `No el tens sencer en aquest missatge, per no gastar el pla.${cost} El fitxer complet és a ${path} (si no hi és, mira ${'`ls /mnt/data`'}).`,
     howTo,
     'Si cal sumar, comptar o comparar tot el document, fes el càlcul a la zona de treball i porta només el resultat. No imprimeixis mai el fitxer sencer a la sortida de les eines.',
+    'Si la pregunta és sobre tot el document (un resum, una revisió), llegeix-lo sencer per trossos (per exemple de 20 en 20 pàgines) i ves-ne prenent notes abans de respondre. Per editar-lo, treballa sobre una còpia del fitxer sencer i torna el fitxer nou.',
+    facts.kind === 'pdf'
+      ? 'A la resposta, digues de quines pàgines has tret la informació.'
+      : 'A la resposta, digues de quins fulls i files has tret la informació.',
   ];
   if (facts.preview && facts.preview.trim()) {
     lines.push('', `${facts.previewLabel ?? 'Inici del fitxer'}:`, facts.preview.trim());
