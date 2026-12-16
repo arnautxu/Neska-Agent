@@ -65,7 +65,57 @@ export const MESSAGES = {
   notOwner: 'Aquest mode fa servir el pla de ChatGPT d’una altra persona i no està disponible per a tu.',
   unsupported: 'El pla de ChatGPT no accepta una part d’aquesta petició. Prova-ho sense adjunts o amb una altra pregunta.',
   generic: 'El pla de ChatGPT ha donat un error. Torna-ho a provar d’aquí a una estona.',
+  tooBig:
+    'Aquesta conversa ja és massa gran per enviar-la al pla de ChatGPT: buidaria el límit de 5 hores en poques preguntes. Obre una conversa nova i, si cal, torna-hi a adjuntar els fitxers.',
 };
+
+// Above this many input tokens a single call is refused (Arnau, 2026-12-16): one 229-page PDF
+// sent whole cost ~694k tokens per step and two questions emptied the plan's 5-hour window.
+// Neska now keeps long files in the sandbox, so this only stops what slips past that.
+export const DEFAULT_MAX_INPUT_TOKENS = 250_000;
+
+// Measured on prova: a native PDF costs ~2,800 tokens per page and ~5.4 KB per page.
+const PDF_TOKENS_PER_BYTE = 0.52;
+const IMAGE_TOKENS = 1_500;
+
+/** Rough input tokens of a Responses request, without a tokenizer. Pure. */
+export function estimateInputTokens(payload) {
+  let chars = 0;
+  let tokens = 0;
+  const visit = (value, key) => {
+    if (typeof value === 'string') {
+      if (key === 'file_data' || key === 'image_url') {
+        const comma = value.indexOf(',');
+        const base64 = value.startsWith('data:') && comma > 0 ? value.slice(comma + 1) : value;
+        const bytes = Math.floor((base64.length * 3) / 4);
+        tokens += key === 'image_url' ? IMAGE_TOKENS : Math.ceil(bytes * PDF_TOKENS_PER_BYTE);
+        return;
+      }
+      if (key === 'encrypted_content') return;
+      chars += value.length;
+      return;
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, key);
+      return;
+    }
+    if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) visit(v, k);
+    }
+  };
+  visit(payload?.input, 'input');
+  visit(payload?.instructions, 'instructions');
+  visit(payload?.tools, 'tools');
+  return tokens + Math.ceil(chars / 4);
+}
+
+/** One log line per finished call: what it cost, never what it said. */
+export function usageLine(response, estimate) {
+  const u = response?.usage ?? {};
+  const cached = u.input_tokens_details?.cached_tokens ?? 0;
+  const reasoning = u.output_tokens_details?.reasoning_tokens ?? 0;
+  return `usage model=${response?.model ?? '-'} in=${u.input_tokens ?? '?'} cached=${cached} out=${u.output_tokens ?? '?'} reasoning=${reasoning} estimate=${estimate}`;
+}
 
 // Which Catalan sentence, which status for LibreChat, and whether its client may retry.
 export function classifyError(status, code) {
@@ -440,7 +490,15 @@ async function readBody(req, limit = 50 * 1024 * 1024) {
 }
 
 /** Builds the HTTP handler. `config` comes from the environment in main(). */
-export function createHandler({ store, pontKey, ownerEmail, upstream = RESOURCE, fetchImpl = fetch, log = () => {} }) {
+export function createHandler({
+  store,
+  pontKey,
+  ownerEmail,
+  upstream = RESOURCE,
+  fetchImpl = fetch,
+  log = () => {},
+  maxInputTokens = DEFAULT_MAX_INPUT_TOKENS,
+}) {
   const owner = normalizeEmail(ownerEmail);
 
   async function callUpstream(pathname, init) {
@@ -499,6 +557,12 @@ export function createHandler({ store, pontKey, ownerEmail, upstream = RESOURCE,
     }
     const wantsStream = body.stream === true;
     const payload = sanitizeRequest(body);
+    const estimate = estimateInputTokens(payload);
+    if (maxInputTokens > 0 && estimate > maxInputTokens) {
+      log(`refused: about ${estimate} input tokens (limit ${maxInputTokens})`);
+      if (!wantsStream) return sendError(res, 'tooBig', 413, false, { code: 'neska_input_too_large' });
+      return streamFailure(res, 'tooBig', 'neska_input_too_large');
+    }
     let response;
     try {
       response = await callUpstream('/responses', {
@@ -526,6 +590,13 @@ export function createHandler({ store, pontKey, ownerEmail, upstream = RESOURCE,
       });
       const parse = createSSEParser(({ event, data }) => {
         let out = data;
+        if (event === 'response.completed' || event === 'response.incomplete') {
+          try {
+            log(usageLine(JSON.parse(data).response, estimate));
+          } catch {
+            /* usage is best effort */
+          }
+        }
         if (event === 'response.failed' || event === 'error' || data.includes('"response.failed"')) {
           try {
             const json = JSON.parse(data);
@@ -553,7 +624,10 @@ export function createHandler({ store, pontKey, ownerEmail, upstream = RESOURCE,
     const parse = createSSEParser(({ data }) => {
       try {
         const json = JSON.parse(data);
-        if (json.type === 'response.completed' || json.type === 'response.incomplete') finalResponse = json.response;
+        if (json.type === 'response.completed' || json.type === 'response.incomplete') {
+          finalResponse = json.response;
+          log(usageLine(json.response, estimate));
+        }
         if (json.type === 'response.failed') failure = json.response?.error ?? {};
         if (json.type === 'error') failure = json.error ?? json;
       } catch {
@@ -658,6 +732,10 @@ async function main() {
     // Local tests only: a fake api.openai.com. Never set on a server.
     upstream: process.env.NESKA_CHATGPT_TEST_UPSTREAM || RESOURCE,
     log: logLine,
+    // 0 turns the per-call ceiling off.
+    maxInputTokens: Number.parseInt(process.env.NESKA_CHATGPT_MAX_INPUT_TOKENS ?? '', 10) >= 0
+      ? Number.parseInt(process.env.NESKA_CHATGPT_MAX_INPUT_TOKENS, 10)
+      : DEFAULT_MAX_INPUT_TOKENS,
   });
   createServer(handler).listen(port, '0.0.0.0', () => logLine(`listening on ${port}`));
   const keepAlive = () => store.keepAlive().catch((error) => logLine(`keep-alive: ${error.key ?? 'error'}`));

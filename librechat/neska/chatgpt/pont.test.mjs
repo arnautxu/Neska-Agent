@@ -12,6 +12,8 @@ import {
   classifyError,
   MESSAGES,
   TOKEN_URL,
+  estimateInputTokens,
+  usageLine,
 } from './pont.mjs';
 
 const OWNER = 'owner@example.com';
@@ -65,8 +67,8 @@ async function fakeUpstream(respond) {
   return { url, seen, close: () => server.close() };
 }
 
-async function bridge({ store, upstream }) {
-  const handler = createHandler({ store, pontKey: KEY, ownerEmail: OWNER, upstream });
+async function bridge({ store, upstream, maxInputTokens, log }) {
+  const handler = createHandler({ store, pontKey: KEY, ownerEmail: OWNER, upstream, maxInputTokens, log });
   const server = createServer(handler);
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   return { url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
@@ -316,4 +318,68 @@ test('keepAlive refreshes only when the token set is old', async () => {
   await writeFile(path.join(dir, 'credentials.json'), JSON.stringify(old));
   assert.equal(await store.keepAlive(), true);
   assert.equal(calls, 1);
+});
+
+test('estimateInputTokens counts a native PDF by its size, not its base64 text', () => {
+  const pdfBytes = 1_241_583; // escandalls_obrador.pdf, 229 pages, ~694k tokens on the plan
+  const b64 = Buffer.alloc(pdfBytes).toString('base64');
+  const estimate = estimateInputTokens({
+    input: [
+      { role: 'developer', content: 'Ets Neska.' },
+      { role: 'user', content: [{ type: 'input_file', filename: 'a.pdf', file_data: `data:application/pdf;base64,${b64}` }, { type: 'input_text', text: 'Quin cost té el pa?' }] },
+    ],
+  });
+  assert.ok(estimate > 550_000 && estimate < 800_000, `estimate ${estimate}`);
+  assert.ok(estimateInputTokens({ input: [{ role: 'user', content: 'hola' }] }) < 10);
+});
+
+test('a call past the ceiling is refused in Catalan before it reaches the plan', async () => {
+  const { store } = await newStore({ record: baseRecord() });
+  const upstream = await fakeUpstream((_e, res) => res.end(sse(completed)));
+  const lines = [];
+  const b = await bridge({ store, upstream: upstream.url, maxInputTokens: 1000, log: (l) => lines.push(l) });
+  try {
+    const res = await fetch(`${b.url}/v1/responses`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${KEY}`, 'x-neska-user-email': OWNER, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'm', stream: true, input: [{ role: 'user', content: 'x'.repeat(20_000) }] }),
+    });
+    const text = await res.text();
+    assert.equal(upstream.seen.length, 0);
+    assert.match(text, /response\.failed/);
+    assert.ok(text.includes('massa gran'));
+    assert.ok(lines.some((l) => l.startsWith('refused: about')));
+  } finally {
+    b.close();
+    upstream.close();
+  }
+});
+
+test('every finished call logs its usage, never its content', async () => {
+  const { store } = await newStore({ record: baseRecord() });
+  const done = [
+    { type: 'response.created', response: { id: 'r1' } },
+    { type: 'response.completed', response: { id: 'r1', model: 'gpt-x', usage: { input_tokens: 1200, input_tokens_details: { cached_tokens: 800 }, output_tokens: 40, output_tokens_details: { reasoning_tokens: 10 } }, output: [] } },
+  ];
+  const upstream = await fakeUpstream((_e, res) => res.end(sse(done)));
+  const lines = [];
+  const b = await bridge({ store, upstream: upstream.url, log: (l) => lines.push(l) });
+  try {
+    const res = await fetch(`${b.url}/v1/responses`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${KEY}`, 'x-neska-user-email': OWNER, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'gpt-x', stream: true, input: [{ role: 'user', content: 'secret text' }] }),
+    });
+    await res.text();
+    const usage = lines.find((l) => l.startsWith('usage '));
+    assert.match(usage, /^usage model=gpt-x in=1200 cached=800 out=40 reasoning=10 estimate=\d+$/);
+    assert.ok(!lines.join('\n').includes('secret'));
+  } finally {
+    b.close();
+    upstream.close();
+  }
+});
+
+test('usageLine tolerates a response without usage', () => {
+  assert.equal(usageLine({}, 5), 'usage model=- in=? cached=0 out=? reasoning=0 estimate=5');
 });
